@@ -1,23 +1,62 @@
+#pragma once
 #include <iostream>
 #include <iomanip>
 #include <string>
 #include <vector>
-#include <limits>
+#include <sstream>
 #include <cstdlib>
-
-using namespace std;
-
-#include "../data/universal.cpp"
+#include <limits>
 #include "../data/data_transaksi.cpp"
 #include "../data/data_pesanan.cpp"
 
-void tampilkanHeader(string judul, int lebar = 72)
+using namespace std;
+
+// Pengganti to_string() agar kompatibel dengan semua versi C++
+string intKeStringAdmin(long long angka)
 {
-    clearScreen();
-    cout << CYAN << BOLD;
-    cout << "+" << string(lebar - 2, '=') << "+" << endl;
-    cout << "| " << left << setw(lebar - 4) << judul << " |" << endl;
-    cout << "+" << string(lebar - 2, '=') << "+" << RESET << endl;
+    ostringstream oss;
+    oss << angka;
+    return oss.str();
+}
+
+void clearScreenAdmin()
+{
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
+
+void jedaMenuAdmin(const string &pesan = "Tekan Enter untuk kembali...")
+{
+    cout << "\n"
+         << pesan;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    cin.get();
+}
+
+string formatRupiahAdmin(long long angka)
+{
+    string s = intKeStringAdmin(angka);
+    int pos = static_cast<int>(s.length()) - 3;
+    while (pos > 0)
+    {
+        s.insert(pos, ".");
+        pos -= 3;
+    }
+    return s;
+}
+
+void tampilkanMenuAdmin()
+{
+    cout << "==============================================================\n";
+    cout << "                       PANEL MENU ADMIN                       \n";
+    cout << "==============================================================\n";
+    cout << "1. Rekap Penjualan\n";
+    cout << "2. Total Pendapatan\n";
+    cout << "3. Kembali Ke Menu Utama\n";
+    cout << "--------------------------------------------------------------\n";
 }
 
 // ==========================================
@@ -38,23 +77,19 @@ void menuAdmin()
 
     while (true)
     {
-        // 1. Bersihkan layar & Cetak Menu Admin dengan Styling
-        tampilkanHeader("PANEL MENU ADMIN", 44);
+        // 1. Bersihkan layar & Cetak Menu Admin
+        clearScreenAdmin();
+        tampilkanMenuAdmin();
 
         if (!pesanError.empty())
         {
-            cout << RED << " [!] " << pesanError << RESET << endl;
-            cout << "+" << string(42, '-') << "+" << endl;
+            cout << "[!] " << pesanError << "\n";
+            cout << "--------------------------------------------------------------\n";
             pesanError = "";
         }
 
-        cout << "|  " << YELLOW << "[1]" << RESET << " Rekap Penjualan                     |" << endl;
-        cout << "|  " << YELLOW << "[2]" << RESET << " Total Pendapatan                    |" << endl;
-        cout << "|  " << YELLOW << "[3]" << RESET << " Kembali Ke Menu Utama               |" << endl;
-        cout << "+" << string(42, '-') << "+" << endl;
-
         // 2. Input Pilihan
-        cout << BOLD << " >> Masukkan pilihan (1-3): " << RESET;
+        cout << "Masukkan pilihan (1-3): ";
         if (!(cin >> pilihan))
         {
             cin.clear();
@@ -84,10 +119,10 @@ void menuAdmin()
         }
 
         // 4. Konfirmasi Kembali Ke Menu Admin (Hanya untuk pilihan 1 & 2)
-        cout << "\n+" << string(42, '-') << "+" << endl;
+        cout << "\n--------------------------------------------------------------\n";
         while (true)
         {
-            cout << BOLD << " >> Kembali Ke Menu Admin? (Ya/Tidak): " << RESET;
+            cout << "Kembali Ke Menu Admin? (Ya/Tidak): ";
             cin >> kembali;
 
             if (kembali == "Ya" || kembali == "ya" || kembali == "YA")
@@ -101,7 +136,7 @@ void menuAdmin()
             }
             else
             {
-                cout << RED << " [!] Ketik 'Ya' atau 'Tidak'." << RESET << endl;
+                cout << "[!] Ketik 'Ya' atau 'Tidak'.\n";
             }
         }
     }
@@ -112,18 +147,24 @@ void menuAdmin()
 // ==========================================
 void menuUtama()
 {
-    tampilkanHeader("MENU UTAMA", 44);
-    cout << GREEN << " [i] Berpindah ke halaman Menu Utama..." << RESET << endl;
+    clearScreenAdmin();
+    cout << "==============================================================\n";
+    cout << "                          MENU UTAMA                          \n";
+    cout << "==============================================================\n";
+    cout << "[i] Berpindah ke halaman Menu Utama...\n";
     // TODO: Panggil fungsi menu utama project di sini
 }
 
 void prosesRekapPenjualan()
 {
-    tampilkanHeader("REKAP PENJUALAN TRANSAKSI", 86);
+    clearScreenAdmin();
+    cout << "==============================================================\n";
+    cout << "                  REKAP PENJUALAN TRANSAKSI                   \n";
+    cout << "==============================================================\n";
 
     if (riwayatTransaksi.empty())
     {
-        cout << YELLOW << " [i] Belum ada data transaksi yang tercatat." << RESET << endl;
+        cout << "[i] Belum ada data transaksi yang tercatat.\n";
         return;
     }
 
@@ -131,60 +172,61 @@ void prosesRekapPenjualan()
     int totalFnBTerjual = 0;
 
     // Header Tabel
-    cout << BOLD;
-    cout << "| " << left << setw(6) << "ID"
-         << "| " << left << setw(12) << "Tanggal"
-         << "| " << left << setw(7) << "Jam"
-         << "| " << left << setw(7) << "Film"
-         << "| " << left << setw(14) << "Kursi"
-         << "| " << right << setw(6) << "Tiket"
-         << "| " << left << setw(7) << "F&B"
-         << "| " << right << setw(6) << "Jml"
-         << " |" << endl;
-    cout << "+" << string(84, '-') << "+" << RESET << endl;
+    cout << left << setw(5) << "ID" << "| "
+         << setw(11) << "Tanggal" << "| "
+         << setw(6) << "Jam" << "| "
+         << setw(5) << "Film" << "| "
+         << setw(11) << "Kursi" << "| "
+         << setw(5) << "Tiket" << "| "
+         << setw(5) << "F&B" << "| Jml\n";
+    cout << "--------------------------------------------------------------\n";
 
     // Isi Tabel dari vector riwayatTransaksi
     for (const auto &trx : riwayatTransaksi)
     {
-        // Gabungkan daftar kursi (misal: "A1, A2")
         string daftarKursi = "";
         for (size_t i = 0; i < trx.tempatDuduk.size(); i++)
         {
             daftarKursi += trx.tempatDuduk[i];
             if (i < trx.tempatDuduk.size() - 1)
+            {
                 daftarKursi += ",";
+            }
         }
         if (daftarKursi.empty())
+        {
             daftarKursi = "-";
+        }
 
-        cout << "| " << left << setw(6) << trx.idTransaksi
-             << "| " << left << setw(12) << trx.tanggal
-             << "| " << left << setw(7) << trx.jam
-             << "| " << left << setw(7) << trx.idFilm
-             << "| " << left << setw(14) << daftarKursi
-             << "| " << right << setw(6) << trx.jumlahTiket
-             << "| " << left << setw(7) << (trx.idMakanan.empty() ? "-" : trx.idMakanan)
-             << "| " << right << setw(6) << trx.jumlahMakanan
-             << " |" << endl;
+        cout << left << setw(5) << trx.idTransaksi << "| "
+             << setw(11) << trx.tanggal << "| "
+             << setw(6) << trx.jam << "| "
+             << setw(5) << trx.idFilm << "| "
+             << setw(11) << daftarKursi << "| "
+             << setw(5) << trx.jumlahTiket << "| "
+             << setw(5) << (trx.idMakanan.empty() ? "-" : trx.idMakanan) << "| "
+             << trx.jumlahMakanan << "\n";
 
         totalTiketTerjual += trx.jumlahTiket;
         totalFnBTerjual += trx.jumlahMakanan;
     }
 
-    cout << "+" << string(84, '-') << "+" << endl;
-    cout << GREEN << BOLD;
-    cout << " Total Transaksi      : " << riwayatTransaksi.size() << " transaksi" << endl;
-    cout << " Total Tiket Terjual  : " << totalTiketTerjual << " tiket" << endl;
-    cout << " Total Item F&B       : " << totalFnBTerjual << " item" << RESET << endl;
+    cout << "--------------------------------------------------------------\n";
+    cout << left << setw(21) << "Total Transaksi" << ": " << riwayatTransaksi.size() << " transaksi\n";
+    cout << left << setw(21) << "Total Tiket Terjual" << ": " << totalTiketTerjual << " tiket\n";
+    cout << left << setw(21) << "Total Item F&B" << ": " << totalFnBTerjual << " item\n";
 }
 
 void prosesTotalPendapatan()
 {
-    tampilkanHeader("LAPORAN TOTAL PENDAPATAN", 54);
+    clearScreenAdmin();
+    cout << "==============================================================\n";
+    cout << "                   LAPORAN TOTAL PENDAPATAN                   \n";
+    cout << "==============================================================\n";
 
     if (riwayatTransaksi.empty())
     {
-        cout << YELLOW << " [i] Belum ada data transaksi yang tercatat." << RESET << endl;
+        cout << "[i] Belum ada data transaksi yang tercatat.\n";
         return;
     }
 
@@ -199,28 +241,28 @@ void prosesTotalPendapatan()
 
     long long grandTotal = pendapatanTiket + pendapatanMakanan;
 
-    cout << "| " << left << setw(30) << "Kategori Pendapatan"
-         << "| " << right << setw(18) << "Nominal (Rp)" << " |" << endl;
-    cout << "+" << string(52, '-') << "+" << endl;
+    cout << left << setw(32) << "Kategori Pendapatan" << "| Nominal\n";
+    cout << "--------------------------------------------------------------\n";
 
-    cout << "| " << left << setw(30) << "Pendapatan Tiket Bioskop"
-         << "| " << right << setw(18) << pendapatanTiket << " |" << endl;
+    cout << left << setw(32) << "Pendapatan Tiket Bioskop"
+         << "| Rp " << right << setw(15) << formatRupiahAdmin(pendapatanTiket) << "\n";
 
-    cout << "| " << left << setw(30) << "Pendapatan Makanan & Minuman"
-         << "| " << right << setw(18) << pendapatanMakanan << " |" << endl;
+    cout << left << setw(32) << "Pendapatan Makanan & Minuman"
+         << "| Rp " << right << setw(15) << formatRupiahAdmin(pendapatanMakanan) << "\n";
 
-    cout << "+" << string(52, '-') << "+" << endl;
-    cout << GREEN << BOLD;
-    cout << "| " << left << setw(30) << "TOTAL KESELURUHAN"
-         << "| " << right << setw(18) << grandTotal << " |" << endl;
-    cout << RESET << "+" << string(52, '=') << "+" << endl;
+    cout << "--------------------------------------------------------------\n";
+    cout << left << setw(32) << "TOTAL KESELURUHAN"
+         << "| Rp " << right << setw(15) << formatRupiahAdmin(grandTotal) << "\n";
+    cout << "==============================================================\n";
 }
 
 // ==========================================
-// PROGRAM UTAMA
+// PROGRAM UTAMA (TEST MANDIRI)
 // ==========================================
+#ifndef MAIN_UTAMA
 int main()
 {
     menuAdmin();
     return 0;
 }
+#endif
