@@ -1,306 +1,255 @@
-#define TRANSAKSI_MANDIRI
-#pragma once
+#ifndef ARDAN_TRANSAKSI_CPP
+#define ARDAN_TRANSAKSI_CPP
+
 #include <iostream>
 #include <iomanip>
 #include <string>
 #include <vector>
-#include <cctype>
+#include "../data/universal.cpp"
 #include "../data/data_film.cpp"
 #include "../data/data_pesanan.cpp"
-#include "../Roy/makan_minum.cpp"
+#include "../data/data_transaksi.cpp"
 
 using namespace std;
 
-#ifndef FILM_DEFINED
-#define FILM_DEFINED
-const int BARIS = 5;
-const int KOLOM = 5;
+inline bool isFormatKursiValid(const string &kodeKursi)
+{
+    if (kodeKursi.length() != 2)
+    {
+        return false;
+    }
+    char baris = kodeKursi[0];
+    char kolom = kodeKursi[1];
+    return (baris >= 'A' && baris <= 'C' && kolom >= '1' && kolom <= '5');
+}
 
-struct Film {
-    string judul;
-    string studio;
-    string jam;
-    int harga;
-    char kursi[BARIS][KOLOM];
-};
-
-void inisialisasiKursi(Film& film) {
-    for (int i = 0; i < BARIS; i++) {
-        for (int j = 0; j < KOLOM; j++) {
-            film.kursi[i][j] = 'O';
+inline bool isKursiDipilihSementara(const vector<string> &kursiSementara, const string &kodeKursi)
+{
+    for (const auto &k : kursiSementara)
+    {
+        if (k == kodeKursi)
+        {
+            return true;
         }
     }
+    return false;
 }
 
-int hitungKursiKosong(const Film& film) {
-    int kosong = 0;
-    for (int i = 0; i < BARIS; i++) {
-        for (int j = 0; j < KOLOM; j++) {
-            if (film.kursi[i][j] == 'O') kosong++;
-        }
-    }
-    return kosong;
-}
+inline int tampilkanDenahKursi(const string &idFilm, const vector<string> &kursiSementara)
+{
+    int tersedia = 0;
+    cout << "+============================================================+\n";
+    cout << "                       PILIHAN KURSI                          \n";
+    cout << "                   [ LAYAR BIOSKOP DISINI ]                   \n";
+    cout << "+============================================================+\n";
 
-void tampilkanDaftarFilm(const vector<Film>& listFilm, bool tampilOpsiKembali = false) {
-    cout << "==============================================================\n";
-    cout << "                    DAFTAR FILM HARI INI                      \n";
-    cout << "==============================================================\n";
-    cout << left << setw(3) << "No" << "| "
-         << setw(22) << "Judul Film" << "| "
-         << setw(10) << "Studio" << "| "
-         << setw(6) << "Jam" << "| Harga\n";
-    cout << "--------------------------------------------------------------\n";
+    for (char baris = 'A'; baris <= 'C'; baris++)
+    {
+        cout << "  ";
+        for (char kolom = '1'; kolom <= '5'; kolom++)
+        {
+            string kode;
+            kode += baris;
+            kode += kolom;
 
-    for (size_t i = 0; i < listFilm.size(); i++) {
-        cout << left << setw(3) << (i + 1) << "| "
-             << setw(22) << listFilm[i].judul << "| "
-             << setw(10) << listFilm[i].studio << "| "
-             << setw(6) << listFilm[i].jam << "| Rp "
-             << formatRupiahFnB(listFilm[i].harga) << "\n";
-    }
-    if (tampilOpsiKembali) {
-        cout << "--------------------------------------------------------------\n";
-        cout << "0  | Kembali ke Menu Utama\n";
-    }
-    cout << "--------------------------------------------------------------\n";
-}
-
-void tampilkanDenahKursi(const Film& film) {
-    cout << "==============================================================\n";
-    cout << "             DENAH KURSI - " << film.studio
-         << " (" << film.jam << ")\n";
-    cout << "==============================================================\n";
-    cout << "                  [   LAYAR BIOSKOP   ]\n\n";
-
-    cout << "     ";
-    for (int j = 1; j <= KOLOM; j++) {
-        cout << j << "    ";
-    }
-    cout << "\n";
-
-    for (int i = 0; i < BARIS; i++) {
-        char hurufBaris = 'A' + i;
-        cout << hurufBaris << "   ";
-        for (int j = 0; j < KOLOM; j++) {
-            cout << "[" << film.kursi[i][j] << "]  ";
+            if (isKursiTerisi(idFilm, kode))
+            {
+                cout << "[XX]  ";
+            }
+            else if (isKursiDipilihSementara(kursiSementara, kode))
+            {
+                cout << "[**]  ";
+            }
+            else
+            {
+                cout << "[" << kode << "]  ";
+                tersedia++;
+            }
         }
         cout << "\n";
     }
-    cout << "\nKeterangan: [O] = Kosong  |  [X] = Terisi\n";
-    cout << "--------------------------------------------------------------\n";
+    cout << "+------------------------------------------------------------+\n";
+    cout << "Keterangan: [XX] Sudah Terjual (Transaksi) | [**] Pesanan Anda\n";
+    cout << "+============================================================+\n";
+    return tersedia;
 }
-#endif
 
-void fiturBeliTiket(vector<Film>& listFilm, int& counterTiket) {
-    while (true) {
-        clearScreenFnB();
-        tampilkanDaftarFilm(listFilm, true);
+inline void fiturBeliTiket()
+{
+    resetPesanan(pesananAktif);
 
-        int pilihFilm;
-        cout << "Pilih nomor film (1-" << listFilm.size() << ", atau 0 kembali ke menu): ";
-        cin >> pilihFilm;
+    clearScreen();
+    cout << "+============================================================+\n";
+    cout << "                  Pembelian Tiket Bioskop                     \n";
+    cout << "+============================================================+\n";
+    cout << "                         DAFTAR FILM                          \n";
+    cout << "+============================================================+\n";
 
-        while (pilihFilm < 0 || pilihFilm > static_cast<int>(listFilm.size())) {
-            cout << "[!] Nomor film tidak valid. Pilih (0-" << listFilm.size() << "): ";
-            cin >> pilihFilm;
-        }
+    int nomor = 1;
+    for (const auto &entry : daftarFilm)
+    {
+        cout << nomor << ". [" << entry.first << "] "
+             << left << setw(18) << entry.second.judul
+             << "| " << setw(20) << getLabelStudioFilm(entry.first)
+             << " - Rp " << formatRupiah(getHargaFilm(entry.first)) << "\n";
+        nomor++;
+    }
+    cout << "+============================================================+\n";
 
-        if (pilihFilm == 0) {
+    string idFilm;
+    while (true)
+    {
+        cout << "Pilih ID film (contoh F01, atau 0 untuk batal): ";
+        if (!(cin >> idFilm))
+        {
             return;
         }
-
-        Film& film = listFilm[pilihFilm - 1];
-
-        clearScreenFnB();
-        cout << ">> Sistem memilih: " << film.judul
-             << " (" << film.studio << " - " << film.jam << ")\n\n";
-
-        int sisaKursi = hitungKursiKosong(film);
-        if (sisaKursi == 0) {
-            cout << "[!] Maaf, semua kursi di " << film.studio << " sudah penuh.\n";
-            jedaMenuFnB("Tekan Enter untuk memilih film lain...");
-            continue;
+        idFilm = keHurufBesar(idFilm);
+        if (idFilm == "0")
+        {
+            return;
         }
-
-        tampilkanDenahKursi(film);
-
-        int jumlahTiket;
-        cout << "Jumlah tiket yang dibeli (ketik 0 untuk ganti film): ";
-        cin >> jumlahTiket;
-
-        while (jumlahTiket < 0 || jumlahTiket > sisaKursi) {
-            cout << "[!] Jumlah tidak valid (tersisa " << sisaKursi
-                 << " kursi, atau 0 untuk ganti film): ";
-            cin >> jumlahTiket;
+        if (daftarFilm.find(idFilm) != daftarFilm.end())
+        {
+            break;
         }
+        cout << "[!] ID film tidak ditemukan.\n";
+    }
 
-        if (jumlahTiket == 0) {
-            continue;
-        }
-
-        vector<string> kursiDipilih;
-        vector<pair<int, int> > koordinatDipilih;
-        bool batalGantiFilm = false;
-
-        for (int i = 1; i <= jumlahTiket; i++) {
-            string kode;
-            while (true) {
-                cout << "Masukkan kursi ke-" << i << " (contoh C3, atau 0 untuk ganti film): ";
-                cin >> kode;
-
-                if (kode == "0") {
-                    for (size_t k = 0; k < koordinatDipilih.size(); k++) {
-                        film.kursi[koordinatDipilih[k].first][koordinatDipilih[k].second] = 'O';
-                    }
-                    batalGantiFilm = true;
-                    break;
-                }
-
-                if (kode.length() != 2) {
-                    cout << "[!] Format salah. Gunakan huruf A-E diikuti angka 1-5.\n";
-                    continue;
-                }
-
-                char barisChar = static_cast<char>(toupper(kode[0]));
-                int baris = barisChar - 'A';
-                int kolom = kode[1] - '1';
-
-                if (baris < 0 || baris >= BARIS || kolom < 0 || kolom >= KOLOM) {
-                    cout << "[!] Kode kursi di luar batas (A1-E5).\n";
-                    continue;
-                }
-
-                if (film.kursi[baris][kolom] == 'X') {
-                    cout << "[!] Kursi " << barisChar << kode[1]
-                         << " sudah terisi. Pilih kursi lain!\n";
-                    continue;
-                }
-
-                film.kursi[baris][kolom] = 'X';
-                kursiDipilih.push_back(string(1, barisChar) + kode[1]);
-                koordinatDipilih.push_back(make_pair(baris, kolom));
-                break;
-            }
-
-            if (batalGantiFilm) {
-                break;
-            }
-        }
-
-        if (batalGantiFilm) {
-            continue;
-        }
-
-        char beliMakan;
-        cout << "\nApakah ingin sekalian membeli makanan/minuman? (y/n): ";
-        cin >> beliMakan;
-
-        keranjangFnB.clear();
-        int totalFnB = 0;
-        if (beliMakan == 'y' || beliMakan == 'Y') {
-            totalFnB = prosesPesanFnB(keranjangFnB);
-        }
-
-        int subtotalTiket = jumlahTiket * film.harga;
-        int totalBayar = subtotalTiket + totalFnB;
-
-        clearScreenFnB();
-        cout << "==============================================================\n";
-        cout << "                    RINCIAN PEMBAYARAN                        \n";
-        cout << "==============================================================\n";
-        cout << "Film                     : " << film.judul << " (" << film.studio << ")\n";
-        cout << "Subtotal Tiket (" << jumlahTiket << "x)      : Rp "
-             << formatRupiahFnB(subtotalTiket) << "\n";
-        if (totalFnB > 0) {
-            cout << "Subtotal F&B             : Rp " << formatRupiahFnB(totalFnB) << "\n";
-        }
-        cout << "--------------------------------------------------------------\n";
-        cout << "TOTAL BAYAR              : Rp " << formatRupiahFnB(totalBayar) << "\n";
-
-        int tunai;
-        cout << "Masukkan uang tunai      : Rp ";
-        cin >> tunai;
-        while (tunai < totalBayar) {
-            cout << "[!] Uang kurang! Minimal Rp " << formatRupiahFnB(totalBayar)
-                 << ". Masukkan lagi: Rp ";
-            cin >> tunai;
-        }
-
-        int kembalian = tunai - totalBayar;
-        string kodeTransaksi = formatKodeFnB("BSK", counterTiket++);
-
-        clearScreenFnB();
-        cout << "==============================================================\n";
-        cout << "                  STRUK TIKET BIOSKOP                         \n";
-        cout << "==============================================================\n";
-        cout << "Kode Transaksi : " << kodeTransaksi << "\n";
-        cout << "Film           : " << film.judul << "\n";
-        cout << "Studio / Jam   : " << film.studio << " / " << film.jam << "\n";
-        cout << "Kursi          : ";
-        for (size_t i = 0; i < kursiDipilih.size(); i++) {
-            cout << kursiDipilih[i];
-            if (i + 1 < kursiDipilih.size()) cout << ", ";
-        }
-        cout << "\n";
-
-        if (!keranjangFnB.empty()) {
-            cout << "--------------------------------------------------------------\n";
-            cout << "Makan & Minum  :\n";
-            for (size_t i = 0; i < keranjangFnB.size(); i++) {
-                string label = "[" + keranjangFnB[i].idMakanan + "] " + keranjangFnB[i].namaMakanan + " x" + intKeString(keranjangFnB[i].jumlah);
-                cout << "  - " << left << setw(36) << label
-                     << "Rp " << right << setw(8) << formatRupiahFnB(keranjangFnB[i].subtotal) << "\n";
-            }
-        }
-
-        cout << "--------------------------------------------------------------\n";
-        cout << left << setw(15) << "Total Bayar" << ": Rp " << formatRupiahFnB(totalBayar) << "\n";
-        cout << left << setw(15) << "Tunai" << ": Rp " << formatRupiahFnB(tunai) << "\n";
-        cout << left << setw(15) << "Kembalian" << ": Rp " << formatRupiahFnB(kembalian) << "\n";
-        cout << "==============================================================\n";
-        cout << "       Terima kasih! Selamat menonton film Anda.             \n";
-        cout << "==============================================================\n";
-
-        jedaMenuFnB("Tekan Enter untuk kembali ke menu utama...");
+    clearScreen();
+    vector<string> kursiDipilih;
+    int kursiTersedia = tampilkanDenahKursi(idFilm, kursiDipilih);
+    if (kursiTersedia == 0)
+    {
+        cout << "[!] Maaf, semua kursi untuk film ini sudah terjual.\n";
+        jedaMenu();
         return;
     }
+
+    int jumlahTiket = 0;
+    cout << "Masukkan jumlah tiket (1-" << kursiTersedia << "): ";
+    while (!bacaAngka(jumlahTiket) || jumlahTiket < 1 || jumlahTiket > kursiTersedia)
+    {
+        cout << "[!] Jumlah tiket tidak valid. Masukkan angka 1-" << kursiTersedia << ": ";
+    }
+
+    for (int i = 0; i < jumlahTiket; i++)
+    {
+        string kode;
+        while (true)
+        {
+            cout << "Pilih kursi ke-" << (i + 1) << " (contoh A1): ";
+            if (!(cin >> kode))
+            {
+                resetPesanan(pesananAktif);
+                return;
+            }
+            kode = keHurufBesar(kode);
+
+            if (!isFormatKursiValid(kode))
+            {
+                cout << "[!] Format kursi tidak valid. Gunakan A1-C5.\n";
+                continue;
+            }
+            if (isKursiTerisi(idFilm, kode))
+            {
+                cout << "[!] Kursi " << kode << " sudah terisi oleh transaksi lain.\n";
+                continue;
+            }
+            if (isKursiDipilihSementara(kursiDipilih, kode))
+            {
+                cout << "[!] Kursi " << kode << " sudah Anda pilih sebelumnya.\n";
+                continue;
+            }
+            kursiDipilih.push_back(kode);
+            break;
+        }
+    }
+
+    if (!pilihTiketPesanan(pesananAktif, idFilm, kursiDipilih))
+    {
+        resetPesanan(pesananAktif);
+        cout << "[!] Gagal menyimpan pesanan tiket.\n";
+        jedaMenu();
+        return;
+    }
+
+    int totalBayar = hitungTotalPesanan(pesananAktif);
+
+    clearScreen();
+    cout << "+============================================================+\n";
+    cout << "                RINGKASAN PESANAN TIKET                       \n";
+    cout << "+============================================================+\n";
+    cout << "Film          : [" << idFilm << "] " << daftarFilm.at(idFilm).judul << "\n";
+    cout << "Studio        : " << getLabelStudioFilm(idFilm) << "\n";
+    cout << "Jam Tayang    : " << daftarFilm.at(idFilm).jamTayang << "\n";
+    cout << "Kursi         : ";
+    for (size_t i = 0; i < kursiDipilih.size(); i++)
+    {
+        cout << kursiDipilih[i] << (i + 1 < kursiDipilih.size() ? ", " : "");
+    }
+    cout << "\n";
+    cout << "Jumlah Tiket  : " << hitungJumlahTiket(pesananAktif) << "\n";
+    cout << "Total Pesanan : Rp " << formatRupiah(totalBayar) << "\n";
+    cout << "+------------------------------------------------------------+\n";
+
+    char konfirmasi = 'n';
+    cout << "Lanjut ke pembayaran transaksi? (y/n): ";
+    cin >> konfirmasi;
+    if (konfirmasi != 'y' && konfirmasi != 'Y')
+    {
+        resetPesanan(pesananAktif);
+        cout << "[i] Pesanan dibatalkan. Kursi tidak dikunci.\n";
+        jedaMenu();
+        return;
+    }
+
+    int tunai = 0;
+    cout << "Masukkan uang tunai : Rp ";
+    while (!bacaAngka(tunai) || tunai < totalBayar)
+    {
+        cout << "[!] Uang tunai tidak valid atau kurang! Minimal Rp " << formatRupiah(totalBayar)
+             << ". Masukkan lagi: Rp ";
+    }
+
+    Transaksi trxBaru;
+    string pesanError;
+    if (!prosesCheckoutPesanan(pesananAktif, tunai, getTanggalSekarang(), getJamSekarang(), trxBaru, pesanError))
+    {
+        cout << "[!] Transaksi gagal: " << pesanError << "\n";
+        jedaMenu();
+        return;
+    }
+
+    clearScreen();
+    cout << "+============================================================+\n";
+    cout << "                     STRUK TRANSAKSI TIKET                    \n";
+    cout << "+============================================================+\n";
+    cout << "Kode Transaksi : " << trxBaru.idTransaksi << "\n";
+    cout << "Tanggal / Jam  : " << trxBaru.tanggal << " " << trxBaru.jam << "\n";
+    cout << "Film           : [" << trxBaru.detailPesanan.idFilm << "] "
+         << daftarFilm.at(trxBaru.detailPesanan.idFilm).judul << "\n";
+    cout << "Studio         : " << getLabelStudioFilm(trxBaru.detailPesanan.idFilm) << "\n";
+    cout << "Kursi          : ";
+    for (size_t i = 0; i < trxBaru.detailPesanan.tempatDuduk.size(); i++)
+    {
+        cout << trxBaru.detailPesanan.tempatDuduk[i]
+             << (i + 1 < trxBaru.detailPesanan.tempatDuduk.size() ? ", " : "");
+    }
+    cout << "\n";
+    cout << "+------------------------------------------------------------+\n";
+    cout << "Total Bayar    : Rp " << formatRupiah(hitungGrandTotalTransaksi(trxBaru)) << "\n";
+    cout << "Tunai          : Rp " << formatRupiah(trxBaru.uangTunai) << "\n";
+    cout << "Kembalian      : Rp " << formatRupiah(trxBaru.kembalian) << "\n";
+    cout << "+============================================================+\n";
 }
 
 #ifndef MAIN_UTAMA
-int main() {
-    vector<Film> listFilm;
-    Film f1 = {"Agak Laen",          "Studio 1", "14:00", 40000, {}};
-    Film f2 = {"Avengers: Doomsday", "Studio 2", "16:30", 50000, {}};
-    Film f3 = {"Jumbo",              "Studio 3", "19:00", 45000, {}};
-
-    inisialisasiKursi(f1);
-    inisialisasiKursi(f2);
-    inisialisasiKursi(f3);
-
-    listFilm.push_back(f1);
-    listFilm.push_back(f2);
-    listFilm.push_back(f3);
-
-    int counterTiket = 1;
-    int pilihan = 0;
-
-    do {
-        clearScreenFnB();
-        cout << "==============================================================\n";
-        cout << "            TEST MANDIRI - TRANSAKSI TIKET BIOSKOP            \n";
-        cout << "==============================================================\n";
-        cout << "1. Beli Tiket (+ Opsi Makan & Minum)\n";
-        cout << "2. Keluar\n";
-        cout << "--------------------------------------------------------------\n";
-        cout << "Pilih (1-2): ";
-        cin >> pilihan;
-
-        if (pilihan == 1) {
-            fiturBeliTiket(listFilm, counterTiket);
-        }
-    } while (pilihan != 2);
-
+int main()
+{
+    fiturBeliTiket();
     return 0;
 }
+#endif
+
 #endif

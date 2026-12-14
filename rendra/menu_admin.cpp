@@ -3,50 +3,11 @@
 #include <iomanip>
 #include <string>
 #include <vector>
-#include <sstream>
-#include <cstdlib>
 #include <limits>
+#include "../data/universal.cpp"
 #include "../data/data_transaksi.cpp"
-#include "../data/data_pesanan.cpp"
 
 using namespace std;
-
-// Pengganti to_string() agar kompatibel dengan semua versi C++
-string intKeStringAdmin(long long angka)
-{
-    ostringstream oss;
-    oss << angka;
-    return oss.str();
-}
-
-void clearScreenAdmin()
-{
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
-}
-
-void jedaMenuAdmin(const string &pesan = "Tekan Enter untuk kembali...")
-{
-    cout << "\n"
-         << pesan;
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    cin.get();
-}
-
-string formatRupiahAdmin(long long angka)
-{
-    string s = intKeStringAdmin(angka);
-    int pos = static_cast<int>(s.length()) - 3;
-    while (pos > 0)
-    {
-        s.insert(pos, ".");
-        pos -= 3;
-    }
-    return s;
-}
 
 void tampilkanMenuAdmin()
 {
@@ -78,7 +39,7 @@ void menuAdmin()
     while (true)
     {
         // 1. Bersihkan layar & Cetak Menu Admin
-        clearScreenAdmin();
+        clearScreen();
         tampilkanMenuAdmin();
 
         if (!pesanError.empty())
@@ -90,10 +51,8 @@ void menuAdmin()
 
         // 2. Input Pilihan
         cout << "Masukkan pilihan (1-3): ";
-        if (!(cin >> pilihan))
+        if (!bacaAngka(pilihan))
         {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             pesanError = "Input Tidak Valid! Harap masukkan angka.";
             continue;
         }
@@ -147,7 +106,7 @@ void menuAdmin()
 // ==========================================
 void menuUtama()
 {
-    clearScreenAdmin();
+    clearScreen();
     cout << "==============================================================\n";
     cout << "                          MENU UTAMA                          \n";
     cout << "==============================================================\n";
@@ -157,10 +116,10 @@ void menuUtama()
 
 void prosesRekapPenjualan()
 {
-    clearScreenAdmin();
-    cout << "==============================================================\n";
-    cout << "                  REKAP PENJUALAN TRANSAKSI                   \n";
-    cout << "==============================================================\n";
+    clearScreen();
+    cout << "=============================================================================\n";
+    cout << "                     REKAP PENJUALAN TRANSAKSI (LUNAS)                       \n";
+    cout << "=============================================================================\n";
 
     if (riwayatTransaksi.empty())
     {
@@ -176,19 +135,22 @@ void prosesRekapPenjualan()
          << setw(11) << "Tanggal" << "| "
          << setw(6) << "Jam" << "| "
          << setw(5) << "Film" << "| "
-         << setw(11) << "Kursi" << "| "
+         << setw(10) << "Kursi" << "| "
          << setw(5) << "Tiket" << "| "
-         << setw(5) << "F&B" << "| Jml\n";
-    cout << "--------------------------------------------------------------\n";
+         << setw(8) << "F&B" << "| "
+         << setw(4) << "Jml" << "| Total\n";
+    cout << "-----------------------------------------------------------------------------\n";
 
     // Isi Tabel dari vector riwayatTransaksi
     for (const auto &trx : riwayatTransaksi)
     {
+        const Pesanan &p = trx.detailPesanan;
+
         string daftarKursi = "";
-        for (size_t i = 0; i < trx.tempatDuduk.size(); i++)
+        for (size_t i = 0; i < p.tempatDuduk.size(); i++)
         {
-            daftarKursi += trx.tempatDuduk[i];
-            if (i < trx.tempatDuduk.size() - 1)
+            daftarKursi += p.tempatDuduk[i];
+            if (i < p.tempatDuduk.size() - 1)
             {
                 daftarKursi += ",";
             }
@@ -198,20 +160,39 @@ void prosesRekapPenjualan()
             daftarKursi = "-";
         }
 
+        string daftarFnBStr = "";
+        for (size_t i = 0; i < p.daftarFnB.size(); i++)
+        {
+            daftarFnBStr += p.daftarFnB[i].idMakanan;
+            if (i < p.daftarFnB.size() - 1)
+            {
+                daftarFnBStr += ",";
+            }
+        }
+        if (daftarFnBStr.empty())
+        {
+            daftarFnBStr = "-";
+        }
+
+        int jmlTiket = hitungJumlahTiket(trx);
+        int jmlMakanan = hitungTotalJumlahMakanan(trx);
+        int grandTotal = hitungGrandTotalTransaksi(trx);
+
         cout << left << setw(5) << trx.idTransaksi << "| "
              << setw(11) << trx.tanggal << "| "
              << setw(6) << trx.jam << "| "
-             << setw(5) << trx.idFilm << "| "
-             << setw(11) << daftarKursi << "| "
-             << setw(5) << trx.jumlahTiket << "| "
-             << setw(5) << (trx.idMakanan.empty() ? "-" : trx.idMakanan) << "| "
-             << trx.jumlahMakanan << "\n";
+             << setw(5) << (p.idFilm.empty() ? "-" : p.idFilm) << "| "
+             << setw(10) << daftarKursi << "| "
+             << setw(5) << jmlTiket << "| "
+             << setw(8) << daftarFnBStr << "| "
+             << setw(4) << jmlMakanan << "| Rp "
+             << formatRupiah(grandTotal) << "\n";
 
-        totalTiketTerjual += trx.jumlahTiket;
-        totalFnBTerjual += trx.jumlahMakanan;
+        totalTiketTerjual += jmlTiket;
+        totalFnBTerjual += jmlMakanan;
     }
 
-    cout << "--------------------------------------------------------------\n";
+    cout << "-----------------------------------------------------------------------------\n";
     cout << left << setw(21) << "Total Transaksi" << ": " << riwayatTransaksi.size() << " transaksi\n";
     cout << left << setw(21) << "Total Tiket Terjual" << ": " << totalTiketTerjual << " tiket\n";
     cout << left << setw(21) << "Total Item F&B" << ": " << totalFnBTerjual << " item\n";
@@ -219,7 +200,7 @@ void prosesRekapPenjualan()
 
 void prosesTotalPendapatan()
 {
-    clearScreenAdmin();
+    clearScreen();
     cout << "==============================================================\n";
     cout << "                   LAPORAN TOTAL PENDAPATAN                   \n";
     cout << "==============================================================\n";
@@ -235,8 +216,8 @@ void prosesTotalPendapatan()
 
     for (const auto &trx : riwayatTransaksi)
     {
-        pendapatanTiket += trx.totalHargaTiket;
-        pendapatanMakanan += trx.totalHargaMakanan;
+        pendapatanTiket += hitungTotalHargaTiket(trx);
+        pendapatanMakanan += hitungTotalHargaMakanan(trx);
     }
 
     long long grandTotal = pendapatanTiket + pendapatanMakanan;
@@ -245,14 +226,14 @@ void prosesTotalPendapatan()
     cout << "--------------------------------------------------------------\n";
 
     cout << left << setw(32) << "Pendapatan Tiket Bioskop"
-         << "| Rp " << right << setw(15) << formatRupiahAdmin(pendapatanTiket) << "\n";
+         << "| Rp " << right << setw(15) << formatRupiah(pendapatanTiket) << "\n";
 
     cout << left << setw(32) << "Pendapatan Makanan & Minuman"
-         << "| Rp " << right << setw(15) << formatRupiahAdmin(pendapatanMakanan) << "\n";
+         << "| Rp " << right << setw(15) << formatRupiah(pendapatanMakanan) << "\n";
 
     cout << "--------------------------------------------------------------\n";
     cout << left << setw(32) << "TOTAL KESELURUHAN"
-         << "| Rp " << right << setw(15) << formatRupiahAdmin(grandTotal) << "\n";
+         << "| Rp " << right << setw(15) << formatRupiah(grandTotal) << "\n";
     cout << "==============================================================\n";
 }
 
