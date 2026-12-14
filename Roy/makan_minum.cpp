@@ -177,7 +177,7 @@ void fiturBeliFnBTerpisah(int& counterFnB) {
     jedaMenuFnB("Tekan Enter untuk kembali ke menu utama...");
 }
 
-#ifndef MAIN_UTAMA
+#if !defined(MAIN_UTAMA) && !defined(TRANSAKSI_MANDIRI)
 int main() {
     int counterFnB = 1;
     int pilihan = 0;
