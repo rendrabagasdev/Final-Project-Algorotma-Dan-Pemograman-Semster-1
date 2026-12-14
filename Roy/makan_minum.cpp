@@ -1,142 +1,184 @@
+#pragma once
 #include <iostream>
+#include <iomanip>
 #include <string>
-#include <limits>
+#include <vector>
+#include <sstream>
 #include <cstdlib>
+#include <limits>
+#include "../data/data_makanan.cpp"
 
 using namespace std;
 
-#include "universal.cpp"
+struct PesananFnB {
+    string idMakanan;
+    string namaMakanan;
+    int jumlah;
+    int subtotal;
+};
 
-void tampilkanHeader(string judul)
-{
-    clearScreen();
-    cout << CYAN << BOLD;
-    cout << "+======================================+" << endl;
-    cout << "| " << judul;
-    int sisaSpasi = 36 - judul.length();
-    for (int i = 0; i < sisaSpasi; i++)
-        cout << " ";
-    cout << " |" << endl;
-    cout << "+======================================+" << RESET << endl;
+// Pengganti to_string() agar kompatibel dengan semua versi C++
+string intKeString(int angka) {
+    ostringstream oss;
+    oss << angka;
+    return oss.str();
 }
 
-// ==========================================
-// DEKLARASI FUNGSI FITUR (DIISI MENYUSUL)
-// ==========================================
-void menuUtama();
-void prosesRekapPenjualan();
-void prosesTotalPendapatan();
+void clearScreenFnB() {
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
 
-// ==========================================
-// ALUR UTAMA MENU ADMIN (SESUAI FLOWCHART)
-// ==========================================
-void menuAdmin()
-{
-    int pilihan;
-    string kembali;
-    string pesanError = "";
+void jedaMenuFnB(const string& pesan = "Tekan Enter untuk kembali...") {
+    cout << "\n" << pesan;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    cin.get();
+}
 
-    while (true)
-    {
-        // 1. Bersihkan layar & Cetak Menu Admin dengan Styling
-        tampilkanHeader("PANEL MENU ADMIN");
-
-        // Tampilkan pesan error dari iterasi sebelumnya (jika ada)
-        if (!pesanError.empty())
-        {
-            cout << RED << " [!] " << pesanError << RESET << endl;
-            cout << "+--------------------------------------+" << endl;
-            pesanError = ""; // Reset pesan error
-        }
-
-        cout << "|  " << YELLOW << "[1]" << RESET << " Rekap Penjualan                 |" << endl;
-        cout << "|  " << YELLOW << "[2]" << RESET << " Total Pendapatan                |" << endl;
-        cout << "|  " << YELLOW << "[3]" << RESET << " Kembali Ke Menu Utama           |" << endl;
-        cout << "+--------------------------------------+" << endl;
-
-        // 2. Input Pilihan
-        cout << BOLD << " >> Masukkan pilihan (1-3): " << RESET;
-        if (!(cin >> pilihan))
-        {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            pesanError = "Input Tidak Valid! Harap masukkan angka.";
-            continue; // Ulangi loop & tampilkan pesan error di atas menu
-        }
-
-        // 3. Percabangan Pilihan
-        if (pilihan == 1)
-        {
-            prosesRekapPenjualan();
-        }
-        else if (pilihan == 2)
-        {
-            prosesTotalPendapatan();
-        }
-        else if (pilihan == 3)
-        {
-            menuUtama();
-            break; // Keluar dari loop Menu Admin
-        }
-        else
-        {
-            pesanError = "Input Tidak Valid! Pilih angka 1 - 3.";
-            continue; // Ulangi loop & tampilkan pesan error di atas menu
-        }
-
-        // 4. Konfirmasi Kembali Ke Menu Admin (Hanya untuk pilihan 1 & 2)
-        cout << "\n+--------------------------------------+" << endl;
-        while (true)
-        {
-            cout << BOLD << " >> Kembali Ke Menu Admin? (Ya/Tidak): " << RESET;
-            cin >> kembali;
-
-            if (kembali == "Ya" || kembali == "ya" || kembali == "YA")
-            {
-                break; // Kembali ke loop utama (layar akan di-cls otomatis)
-            }
-            else if (kembali == "Tidak" || kembali == "tidak" || kembali == "TIDAK")
-            {
-                menuUtama();
-                return; // Keluar sepenuhnya dari fungsi menuAdmin()
-            }
-            else
-            {
-                cout << RED << " [!] Ketik 'Ya' atau 'Tidak'." << RESET << endl;
-            }
-        }
+string formatRupiahFnB(int angka) {
+    string s = intKeString(angka);
+    int pos = static_cast<int>(s.length()) - 3;
+    while (pos > 0) {
+        s.insert(pos, ".");
+        pos -= 3;
     }
+    return s;
 }
 
-// ==========================================
-// DEFINISI FUNGSI FITUR (DIISI MENYUSUL)
-// ==========================================
-void menuUtama()
-{
-    tampilkanHeader("MENU UTAMA");
-    cout << GREEN << " [i] Berpindah ke halaman Menu Utama..." << RESET << endl;
-    // TODO: Panggil atau isi kode Menu Utama di sini nanti
+string formatKodeFnB(const string& prefix, int nomor) {
+    ostringstream oss;
+    oss << prefix << "-" << setw(3) << setfill('0') << nomor;
+    return oss.str();
 }
 
-void prosesRekapPenjualan()
-{
-    tampilkanHeader("REKAP PENJUALAN");
-    cout << " Data rekap penjualan akan tampil di sini." << endl;
-    // TODO: Isi proses perhitungan & tampilan Rekap Penjualan di sini nanti
+void tampilkanMenuFnB() {
+    cout << "==============================================================\n";
+    cout << "                MENU MAKANAN & MINUMAN (F&B)                  \n";
+    cout << "==============================================================\n";
+    cout << left << setw(4) << "No" << "| "
+         << setw(6) << "ID" << "| "
+         << setw(25) << "Nama Menu" << "| Harga\n";
+    cout << "--------------------------------------------------------------\n";
+
+    for (int i = 0; i < JUMLAH_MAKANAN; i++) {
+        cout << left << setw(4) << (i + 1) << "| "
+             << setw(6) << Makanan[i].idMakanan << "| "
+             << setw(25) << Makanan[i].namaMakanan << "| Rp "
+             << formatRupiahFnB(Makanan[i].harga) << "\n";
+    }
+    cout << "--------------------------------------------------------------\n";
+    cout << "0   | Kembali / Selesai Pilih F&B\n";
+    cout << "--------------------------------------------------------------\n";
 }
 
-void prosesTotalPendapatan()
-{
-    tampilkanHeader("TOTAL PENDAPATAN");
-    cout << " Data total pendapatan akan tampil di sini." << endl;
-    // TODO: Isi proses perhitungan & tampilan Total Pendapatan di sini nanti
+int prosesPesanFnB(vector<PesananFnB>& keranjang) {
+    int totalFnB = 0;
+    char lagi = 'n';
+
+    do {
+        clearScreenFnB();
+        tampilkanMenuFnB();
+
+        if (!keranjang.empty()) {
+            cout << "Keranjang saat ini: Rp " << formatRupiahFnB(totalFnB) << "\n";
+            cout << "--------------------------------------------------------------\n";
+        }
+
+        int pilih;
+        cout << "Pilih nomor menu (1-" << JUMLAH_MAKANAN << ", atau 0 untuk kembali): ";
+        cin >> pilih;
+
+        while (pilih < 0 || pilih > JUMLAH_MAKANAN) {
+            cout << "[!] Pilihan tidak valid. Pilih (0-" << JUMLAH_MAKANAN << "): ";
+            cin >> pilih;
+        }
+
+        if (pilih == 0) {
+            break;
+        }
+
+        int qty;
+        cout << "Jumlah porsi (0 untuk batal item ini): ";
+        cin >> qty;
+        while (qty < 0) {
+            cout << "[!] Jumlah tidak boleh negatif. Masukkan lagi: ";
+            cin >> qty;
+        }
+
+        if (qty > 0) {
+            const DetailMakanan& item = Makanan[pilih - 1];
+            int subtotal = item.harga * qty;
+            totalFnB += subtotal;
+
+            bool sudahAda = false;
+            for (size_t i = 0; i < keranjang.size(); i++) {
+                if (keranjang[i].idMakanan == item.idMakanan) {
+                    keranjang[i].jumlah += qty;
+                    keranjang[i].subtotal += subtotal;
+                    sudahAda = true;
+                    break;
+                }
+            }
+            if (!sudahAda) {
+                PesananFnB baru = {item.idMakanan, item.namaMakanan, qty, subtotal};
+                keranjang.push_back(baru);
+            }
+        }
+
+        cout << "Tambah makan/minum lagi? (y/n): ";
+        cin >> lagi;
+    } while (lagi == 'y' || lagi == 'Y');
+
+    return totalFnB;
 }
 
-// ==========================================
-// PROGRAM UTAMA
-// ==========================================
-int main()
-{
-    menuAdmin();
-    return 0;
+void fiturBeliFnBTerpisah(int& counterFnB) {
+    vector<PesananFnB> keranjangFnB;
+    int totalBayar = prosesPesanFnB(keranjangFnB);
+
+    if (keranjangFnB.empty()) {
+        return;
+    }
+
+    clearScreenFnB();
+    cout << "==============================================================\n";
+    cout << "                PEMBAYARAN MAKAN & MINUM                      \n";
+    cout << "==============================================================\n";
+    cout << "TOTAL BAYAR              : Rp " << formatRupiahFnB(totalBayar) << "\n";
+
+    int tunai;
+    cout << "Masukkan uang tunai      : Rp ";
+    cin >> tunai;
+    while (tunai < totalBayar) {
+        cout << "[!] Uang kurang! Minimal Rp " << formatRupiahFnB(totalBayar)
+             << ". Masukkan lagi: Rp ";
+        cin >> tunai;
+    }
+
+    int kembalian = tunai - totalBayar;
+    string kodeTransaksi = formatKodeFnB("FNB", counterFnB++);
+
+    clearScreenFnB();
+    cout << "==============================================================\n";
+    cout << "                    STRUK MAKAN & MINUM                       \n";
+    cout << "==============================================================\n";
+    cout << "Kode Transaksi : " << kodeTransaksi << "\n";
+    cout << "Item           :\n";
+    for (size_t i = 0; i < keranjangFnB.size(); i++) {
+        string label = "[" + keranjangFnB[i].idMakanan + "] " + keranjangFnB[i].namaMakanan + " x" + intKeString(keranjangFnB[i].jumlah);
+        cout << "  - " << left << setw(36) << label
+             << "Rp " << right << setw(8) << formatRupiahFnB(keranjangFnB[i].subtotal) << "\n";
+    }
+    cout << "--------------------------------------------------------------\n";
+    cout << left << setw(15) << "Total Bayar" << ": Rp " << formatRupiahFnB(totalBayar) << "\n";
+    cout << left << setw(15) << "Tunai" << ": Rp " << formatRupiahFnB(tunai) << "\n";
+    cout << left << setw(15) << "Kembalian" << ": Rp " << formatRupiahFnB(kembalian) << "\n";
+    cout << "==============================================================\n";
+    cout << "          Terima kasih atas pembelian Anda!                   \n";
+    cout << "==============================================================\n";
+
+    jedaMenuFnB("Tekan Enter untuk kembali ke menu utama...");
 }
