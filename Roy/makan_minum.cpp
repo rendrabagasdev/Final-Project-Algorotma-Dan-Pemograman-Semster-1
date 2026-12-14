@@ -7,15 +7,9 @@
 #include <cstdlib>
 #include <limits>
 #include "../data/data_makanan.cpp"
+#include "../data/data_pesanan.cpp"
 
 using namespace std;
-
-struct PesananFnB {
-    string idMakanan;
-    string namaMakanan;
-    int jumlah;
-    int subtotal;
-};
 
 // Pengganti to_string() agar kompatibel dengan semua versi C++
 string intKeString(int angka) {
@@ -136,7 +130,7 @@ int prosesPesanFnB(vector<PesananFnB>& keranjang) {
 }
 
 void fiturBeliFnBTerpisah(int& counterFnB) {
-    vector<PesananFnB> keranjangFnB;
+    keranjangFnB.clear(); // Kosongkan keranjang sebelum transaksi baru dimulai
     int totalBayar = prosesPesanFnB(keranjangFnB);
 
     if (keranjangFnB.empty()) {
@@ -182,3 +176,36 @@ void fiturBeliFnBTerpisah(int& counterFnB) {
 
     jedaMenuFnB("Tekan Enter untuk kembali ke menu utama...");
 }
+
+#ifndef MAIN_UTAMA
+int main() {
+    int counterFnB = 1;
+    int pilihan = 0;
+
+    do {
+        clearScreenFnB();
+        cout << "==============================================================\n";
+        cout << "              TEST MANDIRI - FITUR MAKAN & MINUM              \n";
+        cout << "==============================================================\n";
+        cout << "1. Lihat Daftar Menu\n";
+        cout << "2. Beli Makan & Minum\n";
+        cout << "3. Keluar\n";
+        cout << "--------------------------------------------------------------\n";
+        cout << "Pilih (1-3): ";
+        cin >> pilihan;
+
+        if (pilihan == 1) {
+            clearScreenFnB();
+            tampilkanMenuFnB();
+            jedaMenuFnB();
+        } else if (pilihan == 2) {
+            fiturBeliFnBTerpisah(counterFnB);
+        } else if (pilihan != 3) {
+            cout << "[!] Pilihan tidak valid.\n";
+            jedaMenuFnB();
+        }
+    } while (pilihan != 3);
+
+    return 0;
+}
+#endif
