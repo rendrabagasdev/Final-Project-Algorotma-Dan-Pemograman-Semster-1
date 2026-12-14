@@ -111,234 +111,242 @@ void kelolaFilm()
     int pilih = 0;
     string pesanStatus = "";
 
-    while (true)
+menu_kelola_film:
+    clearScreen();
+    tampilkanTabelFilmAdmin();
+
+    if (!pesanStatus.empty())
     {
-        clearScreen();
-        tampilkanTabelFilmAdmin();
-
-        if (!pesanStatus.empty())
-        {
-            cout << pesanStatus << "\n";
-            cout << "------------------------------------------------------------------------------------\n";
-            pesanStatus = "";
-        }
-
-        cout << "1. Tambah Film Baru\n";
-        cout << "2. Edit Film / Jadwal\n";
-        cout << "3. Hapus Film\n";
-        cout << "0. Kembali ke Menu Admin\n";
+        cout << pesanStatus << "\n";
         cout << "------------------------------------------------------------------------------------\n";
-        cout << "Pilih (0-3): ";
+        pesanStatus = "";
+    }
 
-        if (!bacaAngka(pilih))
+    cout << "1. Tambah Film Baru\n";
+    cout << "2. Edit Film / Jadwal\n";
+    cout << "3. Hapus Film\n";
+    cout << "0. Kembali ke Menu Admin\n";
+    cout << "------------------------------------------------------------------------------------\n";
+    cout << "Pilih (0-3): ";
+
+    if (!bacaAngka(pilih))
+    {
+        pesanStatus = "[!] Pilihan harus berupa angka.";
+        goto menu_kelola_film;
+    }
+
+    if (pilih == 0)
+    {
+        goto keluar_kelola_film;
+    }
+    else if (pilih == 1)
+    {
+        DetailFilm filmBaru;
+        cin.ignore(1000, '\n');
+
+        cout << "Judul Film    : ";
+        getline(cin, filmBaru.judul);
+        cout << "Genre         : ";
+        getline(cin, filmBaru.genre);
+
+        cout << "Durasi (menit): ";
+        while (!bacaAngka(filmBaru.durasiMenit) || filmBaru.durasiMenit <= 0)
         {
-            pesanStatus = "[!] Pilihan harus berupa angka.";
-            continue;
+            cout << "[!] Durasi tidak valid. Masukkan angka > 0: ";
         }
 
-        if (pilih == 0)
+        cout << "\n";
+        tampilkanTabelStudioAdmin();
+        while (true)
         {
-            break;
-        }
-        else if (pilih == 1)
-        {
-            DetailFilm filmBaru;
-            cin.ignore(1000, '\n');
-
-            cout << "Judul Film    : ";
-            getline(cin, filmBaru.judul);
-            cout << "Genre         : ";
-            getline(cin, filmBaru.genre);
-
-            cout << "Durasi (menit): ";
-            while (!bacaAngka(filmBaru.durasiMenit) || filmBaru.durasiMenit <= 0)
+            cout << "Pilih ID Studio (contoh S01): ";
+            cin >> filmBaru.idStudio;
+            filmBaru.idStudio = keHurufBesar(filmBaru.idStudio);
+            if (daftarStudio.find(filmBaru.idStudio) != daftarStudio.end())
             {
-                cout << "[!] Durasi tidak valid. Masukkan angka > 0: ";
+                break;
             }
+            cout << "[!] ID studio tidak ditemukan.\n";
+        }
 
-            cout << "\n";
+        cout << "Jam Tayang (contoh 16:30): ";
+        cin >> filmBaru.jamTayang;
+
+        string idBaru = buatIdFilm();
+        daftarFilm[idBaru] = filmBaru;
+        pesanStatus = "[i] Film " + idBaru + " (" + filmBaru.judul + ") berhasil ditambahkan.";
+        goto menu_kelola_film;
+    }
+    else if (pilih == 2)
+    {
+        if (daftarFilm.empty())
+        {
+            pesanStatus = "[!] Tidak ada film yang bisa diedit.";
+            goto menu_kelola_film;
+        }
+
+        string idEdit;
+        cout << "Masukkan ID Film yang ingin diedit (contoh F01): ";
+        cin >> idEdit;
+        idEdit = keHurufBesar(idEdit);
+
+        if (daftarFilm.find(idEdit) == daftarFilm.end())
+        {
+            pesanStatus = "[!] ID film " + idEdit + " tidak ditemukan.";
+            goto menu_kelola_film;
+        }
+
+        cout << "Bagian yang diubah:\n";
+        cout << "1. Judul  2. Genre  3. Durasi  4. Studio  5. Jam Tayang  0. Batal\n";
+        cout << "Pilih (0-5): ";
+        int subPilih = 0;
+        if (!bacaAngka(subPilih) || subPilih < 0 || subPilih > 5)
+        {
+            pesanStatus = "[!] Pilihan ubah tidak valid.";
+            goto menu_kelola_film;
+        }
+
+        if (subPilih == 0)
+        {
+            goto menu_kelola_film;
+        }
+        else if (subPilih == 1)
+        {
+            cin.ignore(1000, '\n');
+            cout << "Judul baru: ";
+            getline(cin, daftarFilm[idEdit].judul);
+        }
+        else if (subPilih == 2)
+        {
+            cin.ignore(1000, '\n');
+            cout << "Genre baru: ";
+            getline(cin, daftarFilm[idEdit].genre);
+        }
+        else if (subPilih == 3)
+        {
+            int durasiBaru = 0;
+            cout << "Durasi baru (menit): ";
+            while (!bacaAngka(durasiBaru) || durasiBaru <= 0)
+            {
+                cout << "[!] Durasi harus > 0: ";
+            }
+            daftarFilm[idEdit].durasiMenit = durasiBaru;
+        }
+        else if (subPilih == 4)
+        {
             tampilkanTabelStudioAdmin();
+            string studioBaru;
             while (true)
             {
-                cout << "Pilih ID Studio (contoh S01): ";
-                cin >> filmBaru.idStudio;
-                filmBaru.idStudio = keHurufBesar(filmBaru.idStudio);
-                if (daftarStudio.find(filmBaru.idStudio) != daftarStudio.end())
+                cout << "ID Studio baru: ";
+                cin >> studioBaru;
+                studioBaru = keHurufBesar(studioBaru);
+                if (daftarStudio.find(studioBaru) != daftarStudio.end())
                 {
+                    daftarFilm[idEdit].idStudio = studioBaru;
                     break;
                 }
                 cout << "[!] ID studio tidak ditemukan.\n";
             }
-
-            cout << "Jam Tayang (contoh 16:30): ";
-            cin >> filmBaru.jamTayang;
-
-            string idBaru = buatIdFilm();
-            daftarFilm[idBaru] = filmBaru;
-            pesanStatus = "[i] Film " + idBaru + " (" + filmBaru.judul + ") berhasil ditambahkan.";
         }
-        else if (pilih == 2)
+        else if (subPilih == 5)
         {
-            if (daftarFilm.empty())
-            {
-                pesanStatus = "[!] Tidak ada film yang bisa diedit.";
-                continue;
-            }
-
-            string idEdit;
-            cout << "Masukkan ID Film yang ingin diedit (contoh F01): ";
-            cin >> idEdit;
-            idEdit = keHurufBesar(idEdit);
-
-            if (daftarFilm.find(idEdit) == daftarFilm.end())
-            {
-                pesanStatus = "[!] ID film " + idEdit + " tidak ditemukan.";
-                continue;
-            }
-
-            cout << "Bagian yang diubah:\n";
-            cout << "1. Judul  2. Genre  3. Durasi  4. Studio  5. Jam Tayang  0. Batal\n";
-            cout << "Pilih (0-5): ";
-            int subPilih = 0;
-            if (!bacaAngka(subPilih) || subPilih < 0 || subPilih > 5)
-            {
-                pesanStatus = "[!] Pilihan ubah tidak valid.";
-                continue;
-            }
-
-            if (subPilih == 0)
-            {
-                continue;
-            }
-            else if (subPilih == 1)
-            {
-                cin.ignore(1000, '\n');
-                cout << "Judul baru: ";
-                getline(cin, daftarFilm[idEdit].judul);
-            }
-            else if (subPilih == 2)
-            {
-                cin.ignore(1000, '\n');
-                cout << "Genre baru: ";
-                getline(cin, daftarFilm[idEdit].genre);
-            }
-            else if (subPilih == 3)
-            {
-                int durasiBaru = 0;
-                cout << "Durasi baru (menit): ";
-                while (!bacaAngka(durasiBaru) || durasiBaru <= 0)
-                {
-                    cout << "[!] Durasi harus > 0: ";
-                }
-                daftarFilm[idEdit].durasiMenit = durasiBaru;
-            }
-            else if (subPilih == 4)
-            {
-                tampilkanTabelStudioAdmin();
-                string studioBaru;
-                while (true)
-                {
-                    cout << "ID Studio baru: ";
-                    cin >> studioBaru;
-                    studioBaru = keHurufBesar(studioBaru);
-                    if (daftarStudio.find(studioBaru) != daftarStudio.end())
-                    {
-                        daftarFilm[idEdit].idStudio = studioBaru;
-                        break;
-                    }
-                    cout << "[!] ID studio tidak ditemukan.\n";
-                }
-            }
-            else if (subPilih == 5)
-            {
-                cout << "Jam tayang baru (contoh 18:45): ";
-                cin >> daftarFilm[idEdit].jamTayang;
-            }
-
-            pesanStatus = "[i] Data film " + idEdit + " berhasil diperbarui.";
+            cout << "Jam tayang baru (contoh 18:45): ";
+            cin >> daftarFilm[idEdit].jamTayang;
         }
-        else if (pilih == 3)
+
+        pesanStatus = "[i] Data film " + idEdit + " berhasil diperbarui.";
+        goto menu_kelola_film;
+    }
+    else if (pilih == 3)
+    {
+        if (daftarFilm.empty())
         {
-            if (daftarFilm.empty())
-            {
-                pesanStatus = "[!] Tidak ada film yang bisa dihapus.";
-                continue;
-            }
+            pesanStatus = "[!] Tidak ada film yang bisa dihapus.";
+            goto menu_kelola_film;
+        }
 
-            string idHapus;
-            cout << "Masukkan ID Film yang ingin dihapus (contoh F01): ";
-            cin >> idHapus;
-            idHapus = keHurufBesar(idHapus);
+        string idHapus;
+        cout << "Masukkan ID Film yang ingin dihapus (contoh F01): ";
+        cin >> idHapus;
+        idHapus = keHurufBesar(idHapus);
 
-            if (daftarFilm.find(idHapus) == daftarFilm.end())
-            {
-                pesanStatus = "[!] ID film " + idHapus + " tidak ditemukan.";
-                continue;
-            }
+        if (daftarFilm.find(idHapus) == daftarFilm.end())
+        {
+            pesanStatus = "[!] ID film " + idHapus + " tidak ditemukan.";
+            goto menu_kelola_film;
+        }
 
-            char yakin = 'n';
-            cout << "Yakin hapus film [" << idHapus << "] " << daftarFilm[idHapus].judul << "? (y/n): ";
-            cin >> yakin;
-            if (yakin == 'y' || yakin == 'Y')
-            {
-                daftarFilm.erase(idHapus);
-                pesanStatus = "[i] Film " + idHapus + " berhasil dihapus.";
-            }
-            else
-            {
-                pesanStatus = "[i] Penghapusan dibatalkan.";
-            }
+        char yakin = 'n';
+        cout << "Yakin hapus film [" << idHapus << "] " << daftarFilm[idHapus].judul << "? (y/n): ";
+        cin >> yakin;
+        if (yakin == 'y' || yakin == 'Y')
+        {
+            daftarFilm.erase(idHapus);
+            pesanStatus = "[i] Film " + idHapus + " berhasil dihapus.";
         }
         else
         {
-            pesanStatus = "[!] Pilihan tidak valid. Pilih 0 - 3.";
+            pesanStatus = "[i] Penghapusan dibatalkan.";
         }
+        goto menu_kelola_film;
     }
+    else
+    {
+        pesanStatus = "[!] Pilihan tidak valid. Pilih 0 - 3.";
+        goto menu_kelola_film;
+    }
+
+keluar_kelola_film:
+    return;
 }
 
 void ubahHargaTiket()
 {
     string idStudio;
     string pesanStatus = "";
+    int hargaBaru = 0;
 
-    while (true)
+menu_ubah_harga:
+    clearScreen();
+    tampilkanTabelStudioAdmin();
+
+    if (!pesanStatus.empty())
     {
-        clearScreen();
-        tampilkanTabelStudioAdmin();
-
-        if (!pesanStatus.empty())
-        {
-            cout << pesanStatus << "\n";
-            cout << "--------------------------------------------------------------\n";
-            pesanStatus = "";
-        }
-
-        cout << "Masukkan ID Studio yang ingin diubah harganya (atau 0 kembali): ";
-        cin >> idStudio;
-        idStudio = keHurufBesar(idStudio);
-
-        if (idStudio == "0")
-        {
-            break;
-        }
-
-        if (daftarStudio.find(idStudio) == daftarStudio.end())
-        {
-            pesanStatus = "[!] ID studio " + idStudio + " tidak ditemukan.";
-            continue;
-        }
-
-        int hargaBaru = 0;
-        cout << "Harga baru untuk " << daftarStudio[idStudio].namaStudio
-             << " (" << daftarStudio[idStudio].tipe << "): Rp ";
-        while (!bacaAngka(hargaBaru) || hargaBaru <= 0)
-        {
-            cout << "[!] Harga harus angka > 0. Masukkan lagi: Rp ";
-        }
-
-        daftarStudio[idStudio].hargaTiket = hargaBaru;
-        pesanStatus = "[i] Harga tiket " + idStudio + " berhasil diubah menjadi Rp " + formatRupiah(hargaBaru) + ".";
+        cout << pesanStatus << "\n";
+        cout << "--------------------------------------------------------------\n";
+        pesanStatus = "";
     }
+
+    cout << "Masukkan ID Studio yang ingin diubah harganya (atau 0 kembali): ";
+    cin >> idStudio;
+    idStudio = keHurufBesar(idStudio);
+
+    if (idStudio == "0")
+    {
+        goto keluar_ubah_harga;
+    }
+
+    if (daftarStudio.find(idStudio) == daftarStudio.end())
+    {
+        pesanStatus = "[!] ID studio " + idStudio + " tidak ditemukan.";
+        goto menu_ubah_harga;
+    }
+
+    hargaBaru = 0;
+    cout << "Harga baru untuk " << daftarStudio[idStudio].namaStudio
+         << " (" << daftarStudio[idStudio].tipe << "): Rp ";
+    while (!bacaAngka(hargaBaru) || hargaBaru <= 0)
+    {
+        cout << "[!] Harga harus angka > 0. Masukkan lagi: Rp ";
+    }
+
+    daftarStudio[idStudio].hargaTiket = hargaBaru;
+    pesanStatus = "[i] Harga tiket " + idStudio + " berhasil diubah menjadi Rp " + formatRupiah(hargaBaru) + ".";
+    goto menu_ubah_harga;
+
+keluar_ubah_harga:
+    return;
 }
 
 void prosesRekapPenjualan()
@@ -485,72 +493,72 @@ void menuAdmin()
     string kembali;
     string pesanError = "";
 
-    while (true)
+menu_admin:
+    clearScreen();
+    tampilkanMenuAdmin();
+
+    if (!pesanError.empty())
     {
-        clearScreen();
-        tampilkanMenuAdmin();
-
-        if (!pesanError.empty())
-        {
-            cout << "[!] " << pesanError << "\n";
-            cout << "--------------------------------------------------------------\n";
-            pesanError = "";
-        }
-
-        cout << "Masukkan pilihan (1-5): ";
-        if (!bacaAngka(pilihan))
-        {
-            pesanError = "Input Tidak Valid! Harap masukkan angka.";
-            continue;
-        }
-
-        if (pilihan == 1)
-        {
-            kelolaFilm();
-            continue;
-        }
-        else if (pilihan == 2)
-        {
-            ubahHargaTiket();
-            continue;
-        }
-        else if (pilihan == 3)
-        {
-            prosesRekapPenjualan();
-        }
-        else if (pilihan == 4)
-        {
-            prosesTotalPendapatan();
-        }
-        else if (pilihan == 5)
-        {
-            break;
-        }
-        else
-        {
-            pesanError = "Input Tidak Valid! Pilih angka 1 - 5.";
-            continue;
-        }
-
-        cout << "\n--------------------------------------------------------------\n";
-        while (true)
-        {
-            cout << "Kembali Ke Menu Admin? (Ya/Tidak): ";
-            cin >> kembali;
-            kembali = keHurufBesar(kembali);
-
-            if (kembali == "YA")
-            {
-                break;
-            }
-            else if (kembali == "TIDAK")
-            {
-                return;
-            }
-            else
-            {
-                cout << "[!] Ketik 'Ya' atau 'Tidak'.\n";
-            }
-        }
+        cout << "[!] " << pesanError << "\n";
+        cout << "--------------------------------------------------------------\n";
+        pesanError = "";
     }
+
+    cout << "Masukkan pilihan (1-5): ";
+    if (!bacaAngka(pilihan))
+    {
+        pesanError = "Input Tidak Valid! Harap masukkan angka.";
+        goto menu_admin;
+    }
+
+    if (pilihan == 1)
+    {
+        kelolaFilm();
+        goto menu_admin;
+    }
+    else if (pilihan == 2)
+    {
+        ubahHargaTiket();
+        goto menu_admin;
+    }
+    else if (pilihan == 3)
+    {
+        prosesRekapPenjualan();
+    }
+    else if (pilihan == 4)
+    {
+        prosesTotalPendapatan();
+    }
+    else if (pilihan == 5)
+    {
+        goto keluar_admin;
+    }
+    else
+    {
+        pesanError = "Input Tidak Valid! Pilih angka 1 - 5.";
+        goto menu_admin;
+    }
+
+    cout << "\n--------------------------------------------------------------\n";
+konfirmasi_kembali:
+    cout << "Kembali Ke Menu Admin? (Ya/Tidak): ";
+    cin >> kembali;
+    kembali = keHurufBesar(kembali);
+
+    if (kembali == "YA")
+    {
+        goto menu_admin;
+    }
+    else if (kembali == "TIDAK")
+    {
+        goto keluar_admin;
+    }
+    else
+    {
+        cout << "[!] Ketik 'Ya' atau 'Tidak'.\n";
+        goto konfirmasi_kembali;
+    }
+
+keluar_admin:
+    return;
 }
