@@ -18,7 +18,7 @@ map<string, DetailMakanan> daftarMakanan = {
     {"M04", {"Soft Drink", "Small", 15000}},
     {"M05", {"Soft Drink", "Medium", 20000}}};
 
-inline int getHargaMakanan(const string &idMakanan)
+int getHargaMakanan(string idMakanan)
 {
     auto it = daftarMakanan.find(idMakanan);
     if (it == daftarMakanan.end())
@@ -28,7 +28,7 @@ inline int getHargaMakanan(const string &idMakanan)
     return it->second.harga;
 }
 
-inline string getLabelMakanan(const string &idMakanan)
+string getLabelMakanan(string idMakanan)
 {
     auto it = daftarMakanan.find(idMakanan);
     if (it == daftarMakanan.end())
@@ -38,9 +38,9 @@ inline string getLabelMakanan(const string &idMakanan)
     return it->second.namaMakanan + " (" + it->second.ukuran + ")";
 }
 
-inline string getIdMakananByIndex(int nomor)
+string getIdMakananByIndex(int nomor)
 {
-    if (nomor < 1 || nomor > static_cast<int>(daftarMakanan.size()))
+    if (nomor < 1 || nomor > (int)daftarMakanan.size())
     {
         return "";
     }

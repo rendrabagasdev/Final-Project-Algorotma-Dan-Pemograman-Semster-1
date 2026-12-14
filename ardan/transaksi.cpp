@@ -1,6 +1,4 @@
-#ifndef ARDAN_TRANSAKSI_CPP
-#define ARDAN_TRANSAKSI_CPP
-
+#pragma once
 #include <iostream>
 #include <iomanip>
 #include <string>
@@ -9,10 +7,11 @@
 #include "../data/data_film.cpp"
 #include "../data/data_pesanan.cpp"
 #include "../data/data_transaksi.cpp"
+#include "../rendra/pembayaran.cpp"
 
 using namespace std;
 
-inline bool isFormatKursiValid(const string &kodeKursi)
+bool isFormatKursiValid(string kodeKursi)
 {
     if (kodeKursi.length() != 2)
     {
@@ -23,7 +22,7 @@ inline bool isFormatKursiValid(const string &kodeKursi)
     return (baris >= 'A' && baris <= 'C' && kolom >= '1' && kolom <= '5');
 }
 
-inline bool isKursiDipilihSementara(const vector<string> &kursiSementara, const string &kodeKursi)
+bool isKursiDipilihSementara(vector<string> kursiSementara, string kodeKursi)
 {
     for (const auto &k : kursiSementara)
     {
@@ -35,7 +34,7 @@ inline bool isKursiDipilihSementara(const vector<string> &kursiSementara, const 
     return false;
 }
 
-inline int tampilkanDenahKursi(const string &idFilm, const vector<string> &kursiSementara)
+int tampilkanDenahKursi(string idFilm, vector<string> kursiSementara)
 {
     int tersedia = 0;
     cout << "+============================================================+\n";
@@ -48,7 +47,7 @@ inline int tampilkanDenahKursi(const string &idFilm, const vector<string> &kursi
         cout << "  ";
         for (char kolom = '1'; kolom <= '5'; kolom++)
         {
-            string kode;
+            string kode = "";
             kode += baris;
             kode += kolom;
 
@@ -74,10 +73,8 @@ inline int tampilkanDenahKursi(const string &idFilm, const vector<string> &kursi
     return tersedia;
 }
 
-inline void fiturBeliTiket()
+void fiturBeliTiket()
 {
-    resetPesanan(pesananAktif);
-
     clearScreen();
     cout << "+============================================================+\n";
     cout << "                  Pembelian Tiket Bioskop                     \n";
@@ -141,7 +138,6 @@ inline void fiturBeliTiket()
             cout << "Pilih kursi ke-" << (i + 1) << " (contoh A1): ";
             if (!(cin >> kode))
             {
-                resetPesanan(pesananAktif);
                 return;
             }
             kode = keHurufBesar(kode);
@@ -166,90 +162,38 @@ inline void fiturBeliTiket()
         }
     }
 
-    if (!pilihTiketPesanan(pesananAktif, idFilm, kursiDipilih))
-    {
-        resetPesanan(pesananAktif);
-        cout << "[!] Gagal menyimpan pesanan tiket.\n";
-        jedaMenu();
-        return;
-    }
+    pesananAktif.idFilm = idFilm;
+    pesananAktif.tempatDuduk = kursiDipilih;
 
-    int totalBayar = hitungTotalPesanan(pesananAktif);
+    int subtotalTiket = hitungTotalTiket(pesananAktif);
 
     clearScreen();
     cout << "+============================================================+\n";
     cout << "                RINGKASAN PESANAN TIKET                       \n";
     cout << "+============================================================+\n";
-    cout << "Film          : [" << idFilm << "] " << daftarFilm.at(idFilm).judul << "\n";
-    cout << "Studio        : " << getLabelStudioFilm(idFilm) << "\n";
-    cout << "Jam Tayang    : " << daftarFilm.at(idFilm).jamTayang << "\n";
-    cout << "Kursi         : ";
-    for (size_t i = 0; i < kursiDipilih.size(); i++)
-    {
-        cout << kursiDipilih[i] << (i + 1 < kursiDipilih.size() ? ", " : "");
-    }
-    cout << "\n";
-    cout << "Jumlah Tiket  : " << hitungJumlahTiket(pesananAktif) << "\n";
-    cout << "Total Pesanan : Rp " << formatRupiah(totalBayar) << "\n";
-    cout << "+------------------------------------------------------------+\n";
-
-    char konfirmasi = 'n';
-    cout << "Lanjut ke pembayaran transaksi? (y/n): ";
-    cin >> konfirmasi;
-    if (konfirmasi != 'y' && konfirmasi != 'Y')
-    {
-        resetPesanan(pesananAktif);
-        cout << "[i] Pesanan dibatalkan. Kursi tidak dikunci.\n";
-        jedaMenu();
-        return;
-    }
-
-    int tunai = 0;
-    cout << "Masukkan uang tunai : Rp ";
-    while (!bacaAngka(tunai) || tunai < totalBayar)
-    {
-        cout << "[!] Uang tunai tidak valid atau kurang! Minimal Rp " << formatRupiah(totalBayar)
-             << ". Masukkan lagi: Rp ";
-    }
-
-    Transaksi trxBaru;
-    string pesanError;
-    if (!prosesCheckoutPesanan(pesananAktif, tunai, getTanggalSekarang(), getJamSekarang(), trxBaru, pesanError))
-    {
-        cout << "[!] Transaksi gagal: " << pesanError << "\n";
-        jedaMenu();
-        return;
-    }
-
-    clearScreen();
-    cout << "+============================================================+\n";
-    cout << "                     STRUK TRANSAKSI TIKET                    \n";
-    cout << "+============================================================+\n";
-    cout << "Kode Transaksi : " << trxBaru.idTransaksi << "\n";
-    cout << "Tanggal / Jam  : " << trxBaru.tanggal << " " << trxBaru.jam << "\n";
-    cout << "Film           : [" << trxBaru.detailPesanan.idFilm << "] "
-         << daftarFilm.at(trxBaru.detailPesanan.idFilm).judul << "\n";
-    cout << "Studio         : " << getLabelStudioFilm(trxBaru.detailPesanan.idFilm) << "\n";
+    cout << "Film           : [" << idFilm << "] " << daftarFilm[idFilm].judul << "\n";
+    cout << "Studio         : " << getLabelStudioFilm(idFilm) << "\n";
+    cout << "Jam Tayang     : " << daftarFilm[idFilm].jamTayang << "\n";
     cout << "Kursi          : ";
-    for (size_t i = 0; i < trxBaru.detailPesanan.tempatDuduk.size(); i++)
+    for (int i = 0; i < (int)kursiDipilih.size(); i++)
     {
-        cout << trxBaru.detailPesanan.tempatDuduk[i]
-             << (i + 1 < trxBaru.detailPesanan.tempatDuduk.size() ? ", " : "");
+        cout << kursiDipilih[i] << (i + 1 < (int)kursiDipilih.size() ? ", " : "");
     }
     cout << "\n";
+    cout << "Jumlah Tiket   : " << (int)pesananAktif.tempatDuduk.size() << "\n";
+    cout << "Subtotal Tiket : Rp " << formatRupiah(subtotalTiket) << "\n";
     cout << "+------------------------------------------------------------+\n";
-    cout << "Total Bayar    : Rp " << formatRupiah(hitungGrandTotalTransaksi(trxBaru)) << "\n";
-    cout << "Tunai          : Rp " << formatRupiah(trxBaru.uangTunai) << "\n";
-    cout << "Kembalian      : Rp " << formatRupiah(trxBaru.kembalian) << "\n";
-    cout << "+============================================================+\n";
-}
 
-#ifndef MAIN_UTAMA
-int main()
-{
-    fiturBeliTiket();
-    return 0;
+    char bayar = 'n';
+    cout << "Lanjut ke pembayaran sekarang? (y/n): ";
+    cin >> bayar;
+    if (bayar == 'y' || bayar == 'Y')
+    {
+        fiturPembayaran();
+    }
+    else
+    {
+        cout << "[i] Tiket tersimpan di keranjang. Anda bisa tambah F&B atau bayar nanti.\n";
+        jedaMenu();
+    }
 }
-#endif
-
-#endif

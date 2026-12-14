@@ -33,7 +33,7 @@ map<string, DetailFilm> daftarFilm = {
     {"F04", {"Exhuma", "Horor / Misteri", 134, "S04", "19:30"}},
     {"F05", {"Godzilla x Kong", "Action / Fantasy", 115, "S01", "20:00"}}};
 
-inline int getHargaFilm(const string &idFilm)
+int getHargaFilm(string idFilm)
 {
     auto itFilm = daftarFilm.find(idFilm);
     if (itFilm == daftarFilm.end())
@@ -48,7 +48,7 @@ inline int getHargaFilm(const string &idFilm)
     return itStudio->second.hargaTiket;
 }
 
-inline string getLabelStudioFilm(const string &idFilm)
+string getLabelStudioFilm(string idFilm)
 {
     auto itFilm = daftarFilm.find(idFilm);
     if (itFilm == daftarFilm.end())
