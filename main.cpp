@@ -10,10 +10,12 @@
 #include "Roy/makan_minum.cpp"
 #include "ardan/transaksi.cpp"
 #include "rendra/menu_admin.cpp"
+#include "deswan/menu_utama.cpp"
 
 using namespace std;
 
 int main()
 {
+    menuUtama();
     return 0;
 }

@@ -11,3 +11,8 @@ bioskop
 # Folder editor / IDE
 .vscode/
 .DS_Store
+
+# Compiled executable
+menu_admin
+menu_admin.exe
+*.o
