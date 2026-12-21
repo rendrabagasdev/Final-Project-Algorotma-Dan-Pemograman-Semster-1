@@ -6,6 +6,7 @@ using namespace std;
 
 void menuPengunjung();
 void menuAdmin();
+void tampilkanDaftarFilm();
 
 void menuPengunjung()
 {
@@ -16,9 +17,10 @@ menu_pengunjung:
     cout << "==============================================================\n";
     cout << "                      MENU PENGUNJUNG                         \n";
     cout << "==============================================================\n";
-    cout << "1. Pembelian Tiket\n";
-    cout << "2. Makanan dan Minuman\n";
-    cout << "3. Pembayaran\n";
+    cout << "1. Lihat Daftar Film\n";
+    cout << "2. Pembelian Tiket\n";
+    cout << "3. Makanan dan Minuman\n";
+    cout << "4. Pembayaran\n";
     cout << "0. Kembali ke Menu Utama\n";
     cout << "--------------------------------------------------------------\n";
     cout << "Masukkan pilihan: ";
@@ -32,15 +34,20 @@ menu_pengunjung:
 
     if (pilihan == 1)
     {
-        fiturBeliTiket();
+        tampilkanDaftarFilm();
         goto menu_pengunjung;
     }
     else if (pilihan == 2)
     {
-        fiturBeliFnB();
+        fiturBeliTiket();
         goto menu_pengunjung;
     }
     else if (pilihan == 3)
+    {
+        fiturBeliFnB();
+        goto menu_pengunjung;
+    }
+    else if (pilihan == 4)
     {
         fiturPembayaran();
         goto menu_pengunjung;
