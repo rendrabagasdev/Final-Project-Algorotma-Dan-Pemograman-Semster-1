@@ -1,24 +1,21 @@
 #include <iostream>
 #include <string>
 
-using namespace std;
-
+#include "data/universal.cpp"
 #include "data/data_film.cpp"
 #include "data/data_makanan.cpp"
+#include "data/data_pesanan.cpp"
 #include "data/data_transaksi.cpp"
+#include "rendra/pembayaran.cpp"
+#include "Roy/makan_minum.cpp"
+#include "ardan/transaksi.cpp"
+#include "rendra/menu_admin.cpp"
+#include "deswan/menu_utama.cpp"
+
+using namespace std;
 
 int main()
 {
-    cout << "Film yang tersedia:" << endl;
-    for (const auto &film : daftarFilm)
-    {
-        cout << "ID Film: " << film.first << endl;
-        cout << "Judul: " << film.second.judul << endl;
-        cout << "Genre: " << film.second.genre << endl;
-        cout << "Durasi: " << film.second.durasi << endl;
-        cout << "Studio: " << film.second.studio << endl;
-        cout << "Jam Tayang: " << film.second.jamTayang << endl;
-        cout << "Harga: " << film.second.harga << endl;
-        cout << "------------------------" << endl;
-    }
+    menuUtama();
+    return 0;
 }

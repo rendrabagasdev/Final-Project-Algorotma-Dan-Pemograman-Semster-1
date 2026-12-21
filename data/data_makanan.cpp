@@ -1,17 +1,57 @@
+#pragma once
 #include <string>
-using namespace std;
+#include <map>
 
-const int JUMLAH_MAKANAN = 5;
+using namespace std;
 
 struct DetailMakanan
 {
-    string idMakanan;
     string namaMakanan;
+    string ukuran;
+    int harga;
 };
 
-const DetailMakanan Makanan[JUMLAH_MAKANAN] = {
-    {"M01", "Popcorn (Small)"},
-    {"M02", "Popcorn (Medium)"},
-    {"M03", "Popcorn (Large)"},
-    {"M04", "Soft Drink (Small)"},
-    {"M05", "Soft Drink (Medium)"}};
+map<string, DetailMakanan> daftarMakanan = {
+    {"M01", {"Popcorn", "Small", 25000}},
+    {"M02", {"Popcorn", "Medium", 35000}},
+    {"M03", {"Popcorn", "Large", 45000}},
+    {"M04", {"Soft Drink", "Small", 15000}},
+    {"M05", {"Soft Drink", "Medium", 20000}}};
+
+int getHargaMakanan(string idMakanan)
+{
+    auto it = daftarMakanan.find(idMakanan);
+    if (it == daftarMakanan.end())
+    {
+        return 0;
+    }
+    return it->second.harga;
+}
+
+string getLabelMakanan(string idMakanan)
+{
+    auto it = daftarMakanan.find(idMakanan);
+    if (it == daftarMakanan.end())
+    {
+        return "-";
+    }
+    return it->second.namaMakanan + " (" + it->second.ukuran + ")";
+}
+
+string getIdMakananByIndex(int nomor)
+{
+    if (nomor < 1 || nomor > (int)daftarMakanan.size())
+    {
+        return "";
+    }
+    int idx = 1;
+    for (const auto &entry : daftarMakanan)
+    {
+        if (idx == nomor)
+        {
+            return entry.first;
+        }
+        idx++;
+    }
+    return "";
+}

@@ -1,20 +1,97 @@
+#pragma once
 #include <string>
+#include <vector>
+#include "data_pesanan.cpp"
+
 using namespace std;
 
+// ==========================================================
+// MODEL TRANSAKSI (Bukti Sah yang Sudah Dibayar & Final)
+// ==========================================================
 struct Transaksi
 {
     string idTransaksi;
-    string idFilm;
-    string idMakanan;
-    int jumlahTiket;
-    vector<string> tempatDuduk;
-    int jumlahMakanan;
+    Pesanan detailPesanan;
+    string judulFilm;  // Snapshot judul film (kosong jika F&B saja)
+    string studioFilm; // Snapshot nama & tipe studio (kosong jika F&B saja)
+    int totalTiket;    // Snapshot total tiket saat transaksi
+    int totalFnB;      // Snapshot total F&B saat transaksi
+    int totalBayar;    // Snapshot total keseluruhan (totalTiket + totalFnB)
     string tanggal;
     string jam;
-    int totalHargaTiket;
-    int totalHargaMakanan;
+    int uangTunai;
+    int kembalian;
 };
 
 vector<Transaksi> riwayatTransaksi = {
-    {"T001", "F001", "M01", 2, {"A1", "A2"}, 1, "2023-10-01", "19:00", 50000, 10000},
-    {"T002", "F002", "M02", 1, {"A3"}, 2, "2023-10-02", "20:30", 75000, 15000}};
+    {"T001", {"F01", {"A1", "A2"}, {{"M01", 1}}}, "Dune: Part Two", "Studio 1 (IMAX)", 130000, 25000, 155000, "2026-01-10", "12:30", 200000, 45000},
+    {"T002", {"F02", {"A3"}, {{"M02", 2}}}, "Agak Laen", "Studio 2 (Reguler)", 40000, 70000, 110000, "2026-01-10", "14:45", 150000, 40000}};
+
+// ==========================================================
+// FUNGSI TRANSAKSI
+// ==========================================================
+bool isKursiTerisi(string idFilm, string kodeKursi)
+{
+    if (idFilm.empty() || kodeKursi.empty())
+    {
+        return false;
+    }
+
+    for (const auto &trx : riwayatTransaksi)
+    {
+        if (trx.detailPesanan.idFilm == idFilm)
+        {
+            for (const auto &kursi : trx.detailPesanan.tempatDuduk)
+            {
+                if (kursi == kodeKursi)
+                {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+string buatIdTransaksi()
+{
+    int nomor = (int)riwayatTransaksi.size() + 1;
+    if (nomor < 10)
+    {
+        return "T00" + to_string(nomor);
+    }
+    if (nomor < 100)
+    {
+        return "T0" + to_string(nomor);
+    }
+    return "T" + to_string(nomor);
+}
+
+Transaksi simpanTransaksi(Pesanan &pesanan, int uangTunai, string tanggal, string jam)
+{
+    int totalTiket = hitungTotalTiket(pesanan);
+    int totalFnB = hitungTotalFnB(pesanan);
+    int totalBayar = totalTiket + totalFnB;
+
+    Transaksi baru;
+    baru.idTransaksi = buatIdTransaksi();
+    baru.detailPesanan = pesanan;
+
+    if (!pesanan.idFilm.empty() && daftarFilm.find(pesanan.idFilm) != daftarFilm.end())
+    {
+        baru.judulFilm = daftarFilm[pesanan.idFilm].judul;
+        baru.studioFilm = getLabelStudioFilm(pesanan.idFilm);
+    }
+
+    baru.totalTiket = totalTiket;
+    baru.totalFnB = totalFnB;
+    baru.totalBayar = totalBayar;
+    baru.tanggal = tanggal;
+    baru.jam = jam;
+    baru.uangTunai = uangTunai;
+    baru.kembalian = uangTunai - totalBayar;
+
+    riwayatTransaksi.push_back(baru);
+    resetPesanan(pesanan);
+    return baru;
+}
