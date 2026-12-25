@@ -25,14 +25,14 @@ Panduan kerja dan arsitektur untuk **Final Project Algoritma dan Pemrograman Sem
 
 | Anggota | File / Lokasi | Fitur | Status |
 | :--- | :--- | :--- | :--- |
-| **Andre** | `deswan/menu_utama.cpp` | Menu Utama & Navigasi | Kosong (belum diisi) |
-| **Jordi** | `jordy/daftar_film.cpp` | Daftar Film | Kosong (belum diisi) |
-| **Yuni** | *(di `ardan/transaksi.cpp`)* | Cek Denah Kursi (`tampilkanDenahKursi()`) | Masih menempel di modul Ardan |
+| **Andre** | `deswan/menu_utama.cpp` | Menu Utama & Navigasi | Terintegrasi |
+| **Jordi** | `jordy/daftar_film.cpp` | Daftar Film | Terintegrasi |
+| **Yuni** | `yuni/cekdenahkursih.cpp` | Cek Denah Kursi (`tampilkanDenahKursi()`) | Terhubung ke menu pengunjung dan pembelian tiket |
 | **Ardan** | `ardan/transaksi.cpp` | Pembelian Tiket & Validasi Kursi | Selesai & terhubung ke pembayaran |
 | **Roy** | `Roy/makan_minum.cpp` | Beli Makan & Minum (F&B) | Selesai & terhubung ke pembayaran |
 | **Rendra** | `rendra/pembayaran.cpp`, `rendra/menu_admin.cpp` | Pembayaran & Print Struk + Admin Menu | Selesai |
 | **Data Bersama** | `data/*.cpp` | Utilitas & Model Data Global | Selesai |
-| **Entry Point** | `main.cpp` | Penghubung semua modul `.cpp` | Baru `#include` (isi `main()` masih `return 0;`) |
+| **Entry Point** | `main.cpp` | Penghubung semua modul `.cpp` | Memanggil `menuUtama()` |
 
 > **Aturan kolaborasi:** Jangan mengubah file milik anggota lain kecuali diminta secara eksplisit.
 
@@ -70,10 +70,16 @@ Panduan kerja dan arsitektur untuk **Final Project Algoritma dan Pemrograman Sem
    data/data_transaksi.cpp
          │
          ▼
-   rendra/pembayaran.cpp
+   jordy/daftar_film.cpp, rendra/pembayaran.cpp
+         │
+         ▼
+   yuni/cekdenahkursih.cpp
          │
          ▼
    Roy/makan_minum.cpp, ardan/transaksi.cpp, rendra/menu_admin.cpp
+         │
+         ▼
+   deswan/menu_utama.cpp
          │
          ▼
       main.cpp

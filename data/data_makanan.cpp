@@ -8,7 +8,7 @@ struct DetailMakanan
 {
     string namaMakanan;
     string ukuran;
-    int harga;
+    long long harga;
 };
 
 map<string, DetailMakanan> daftarMakanan = {
@@ -18,7 +18,7 @@ map<string, DetailMakanan> daftarMakanan = {
     {"M04", {"Soft Drink", "Small", 15000}},
     {"M05", {"Soft Drink", "Medium", 20000}}};
 
-int getHargaMakanan(string idMakanan)
+long long getHargaMakanan(string idMakanan)
 {
     auto it = daftarMakanan.find(idMakanan);
     if (it == daftarMakanan.end())

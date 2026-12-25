@@ -10,7 +10,7 @@
 
 using namespace std;
 
-void tampilkanRingkasanPesanan(Pesanan p)
+void tampilkanRingkasanPesanan(const Pesanan &p)
 {
     cout << "==============================================================\n";
     cout << "                      RINGKASAN PESANAN                       \n";
@@ -18,9 +18,9 @@ void tampilkanRingkasanPesanan(Pesanan p)
 
     if (!p.idFilm.empty() && !p.tempatDuduk.empty())
     {
-        cout << "Film           : [" << p.idFilm << "] " << daftarFilm[p.idFilm].judul << "\n";
+        cout << "Film           : [" << p.idFilm << "] " << daftarFilm.at(p.idFilm).judul << "\n";
         cout << "Studio         : " << getLabelStudioFilm(p.idFilm) << "\n";
-        cout << "Jam Tayang     : " << daftarFilm[p.idFilm].jamTayang << "\n";
+        cout << "Jam Tayang     : " << daftarFilm.at(p.idFilm).jamTayang << "\n";
         cout << "Kursi          : ";
         for (int i = 0; i < (int)p.tempatDuduk.size(); i++)
         {
@@ -40,7 +40,7 @@ void tampilkanRingkasanPesanan(Pesanan p)
         cout << "Makan & Minum  :\n";
         for (int i = 0; i < (int)p.daftarFnB.size(); i++)
         {
-            PesananFnB item = p.daftarFnB[i];
+            const PesananFnB &item = p.daftarFnB[i];
             string label = "[" + item.idMakanan + "] " + getLabelMakanan(item.idMakanan) + " x" + to_string(item.jumlah);
             cout << "  - " << left << setw(36) << label
                  << "Rp " << right << setw(8) << formatRupiah(hitungSubtotalFnB(item)) << "\n";
@@ -53,7 +53,7 @@ void tampilkanRingkasanPesanan(Pesanan p)
     cout << "==============================================================\n";
 }
 
-void cetakStruk(Transaksi trx)
+void cetakStruk(const Transaksi &trx)
 {
     clearScreen();
     cout << "==============================================================\n";
@@ -86,7 +86,7 @@ void cetakStruk(Transaksi trx)
         cout << "Makan & Minum  :\n";
         for (int i = 0; i < (int)trx.detailPesanan.daftarFnB.size(); i++)
         {
-            PesananFnB item = trx.detailPesanan.daftarFnB[i];
+            const PesananFnB &item = trx.detailPesanan.daftarFnB[i];
             string label = "[" + item.idMakanan + "] " + getLabelMakanan(item.idMakanan) + " x" + to_string(item.jumlah);
             cout << "  - " << left << setw(36) << label
                  << "Rp " << right << setw(8) << formatRupiah(hitungSubtotalFnB(item)) << "\n";
@@ -109,6 +109,23 @@ void fiturPembayaran()
     {
         clearScreen();
         cout << "[!] Keranjang pesanan masih kosong. Silakan pilih tiket atau F&B terlebih dahulu.\n";
+        jedaMenu();
+        return;
+    }
+
+    if (!pesananAktif.tempatDuduk.empty() && getHargaFilm(pesananAktif.idFilm) <= 0)
+    {
+        cout << "[!] Film atau studio tidak tersedia. Tiket dibatalkan, F&B tetap disimpan.\n";
+        pesananAktif.idFilm.clear();
+        pesananAktif.tempatDuduk.clear();
+        jedaMenu();
+        return;
+    }
+
+    long long totalBayar = hitungTotalPesanan(pesananAktif);
+    if (totalBayar <= 0)
+    {
+        cout << "[!] Total pembayaran tidak valid.\n";
         jedaMenu();
         return;
     }
@@ -141,10 +158,9 @@ void fiturPembayaran()
         return;
     }
 
-    int totalBayar = hitungTotalPesanan(pesananAktif);
-    int tunai = 0;
+    long long tunai = 0;
     cout << "Masukkan uang tunai : Rp ";
-    while (!bacaAngka(tunai) || tunai < totalBayar)
+    while (!bacaBilangan(tunai, LLONG_MAX) || tunai < totalBayar)
     {
         cout << "[!] Uang tunai tidak valid atau kurang! Minimal Rp " << formatRupiah(totalBayar)
              << ". Masukkan lagi: Rp ";

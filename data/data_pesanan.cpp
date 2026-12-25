@@ -28,12 +28,12 @@ Pesanan pesananAktif;
 // ==========================================================
 // KALKULASI PESANAN
 // ==========================================================
-int hitungSubtotalFnB(PesananFnB item)
+long long hitungSubtotalFnB(const PesananFnB &item)
 {
     return getHargaMakanan(item.idMakanan) * item.jumlah;
 }
 
-int hitungTotalTiket(Pesanan p)
+long long hitungTotalTiket(const Pesanan &p)
 {
     if (p.idFilm.empty())
     {
@@ -42,9 +42,9 @@ int hitungTotalTiket(Pesanan p)
     return getHargaFilm(p.idFilm) * (int)p.tempatDuduk.size();
 }
 
-int hitungTotalFnB(Pesanan p)
+long long hitungTotalFnB(const Pesanan &p)
 {
-    int total = 0;
+    long long total = 0;
     for (const auto &item : p.daftarFnB)
     {
         total += hitungSubtotalFnB(item);
@@ -52,7 +52,7 @@ int hitungTotalFnB(Pesanan p)
     return total;
 }
 
-int hitungJumlahFnB(Pesanan p)
+int hitungJumlahFnB(const Pesanan &p)
 {
     int total = 0;
     for (const auto &item : p.daftarFnB)
@@ -62,7 +62,7 @@ int hitungJumlahFnB(Pesanan p)
     return total;
 }
 
-int hitungTotalPesanan(Pesanan p)
+long long hitungTotalPesanan(const Pesanan &p)
 {
     return hitungTotalTiket(p) + hitungTotalFnB(p);
 }
@@ -70,7 +70,7 @@ int hitungTotalPesanan(Pesanan p)
 // ==========================================================
 // MANAJEMEN KERANJANG PESANAN
 // ==========================================================
-bool pesananKosong(Pesanan p)
+bool pesananKosong(const Pesanan &p)
 {
     return p.tempatDuduk.empty() && p.daftarFnB.empty();
 }
@@ -82,11 +82,13 @@ void resetPesanan(Pesanan &p)
     p.daftarFnB.clear();
 }
 
-void tambahItemFnB(Pesanan &p, string idMakanan, int qty)
+const int batasPorsi = 100;
+
+bool tambahItemFnB(Pesanan &p, string idMakanan, int qty)
 {
-    if (qty <= 0)
+    if (qty <= 0 || qty > batasPorsi - hitungJumlahFnB(p) || getHargaMakanan(idMakanan) <= 0)
     {
-        return;
+        return false;
     }
 
     for (int i = 0; i < (int)p.daftarFnB.size(); i++)
@@ -94,11 +96,12 @@ void tambahItemFnB(Pesanan &p, string idMakanan, int qty)
         if (p.daftarFnB[i].idMakanan == idMakanan)
         {
             p.daftarFnB[i].jumlah += qty;
-            return;
+            return true;
         }
     }
 
     p.daftarFnB.push_back({idMakanan, qty});
+    return true;
 }
 
 bool hapusItemFnB(Pesanan &p, string idMakanan)

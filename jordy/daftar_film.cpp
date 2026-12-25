@@ -7,7 +7,7 @@
 
 using namespace std;
 
-void tampilkanDaftarFilm()
+void tampilkanDaftarFilm(bool tunggu = true)
 {
     clearScreen();
     cout << "=====================================================================================\n";
@@ -19,7 +19,10 @@ void tampilkanDaftarFilm()
     {
         cout << "\n  [!] Belum ada data film yang tersedia saat ini.\n";
         cout << "\n=====================================================================================\n";
-        jedaMenu();
+        if (tunggu)
+        {
+            jedaMenu();
+        }
         return;
     }
 
@@ -38,7 +41,7 @@ void tampilkanDaftarFilm()
         string idFilm = item.first;
         const DetailFilm &film = item.second;
         string studioLabel = getLabelStudioFilm(idFilm);
-        int harga = getHargaFilm(idFilm);
+        long long harga = getHargaFilm(idFilm);
 
         cout << left
              << setw(6)  << idFilm
@@ -51,5 +54,32 @@ void tampilkanDaftarFilm()
     }
 
     cout << "=====================================================================================\n";
-    jedaMenu("Tekan Enter untuk kembali ke menu...");
+    if (tunggu)
+    {
+        jedaMenu("Tekan Enter untuk kembali ke menu...");
+    }
+}
+
+string pilihFilm()
+{
+    tampilkanDaftarFilm(false);
+    if (daftarFilm.empty())
+    {
+        jedaMenu();
+        return "";
+    }
+    while (true)
+    {
+        cout << "Pilih ID film (contoh F01, atau 0 untuk batal): ";
+        string idFilm = keHurufBesar(bacaTeks());
+        if (idFilm == "0")
+        {
+            return "";
+        }
+        if (daftarFilm.find(idFilm) != daftarFilm.end())
+        {
+            return idFilm;
+        }
+        cout << "[!] ID film tidak ditemukan.\n";
+    }
 }

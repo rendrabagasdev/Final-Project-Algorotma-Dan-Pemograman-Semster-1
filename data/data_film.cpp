@@ -8,7 +8,7 @@ struct DetailStudio
 {
     string namaStudio;
     string tipe;
-    int hargaTiket;
+    long long hargaTiket;
 };
 
 map<string, DetailStudio> daftarStudio = {
@@ -33,7 +33,7 @@ map<string, DetailFilm> daftarFilm = {
     {"F04", {"Exhuma", "Horor / Misteri", 134, "S04", "19:30"}},
     {"F05", {"Godzilla x Kong", "Action / Fantasy", 115, "S01", "20:00"}}};
 
-int getHargaFilm(string idFilm)
+long long getHargaFilm(string idFilm)
 {
     auto itFilm = daftarFilm.find(idFilm);
     if (itFilm == daftarFilm.end())

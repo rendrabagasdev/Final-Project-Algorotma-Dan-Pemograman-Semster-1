@@ -14,13 +14,13 @@ struct Transaksi
     Pesanan detailPesanan;
     string judulFilm;  // Snapshot judul film (kosong jika F&B saja)
     string studioFilm; // Snapshot nama & tipe studio (kosong jika F&B saja)
-    int totalTiket;    // Snapshot total tiket saat transaksi
-    int totalFnB;      // Snapshot total F&B saat transaksi
-    int totalBayar;    // Snapshot total keseluruhan (totalTiket + totalFnB)
+    long long totalTiket;    // Snapshot total tiket saat transaksi
+    long long totalFnB;      // Snapshot total F&B saat transaksi
+    long long totalBayar;    // Snapshot total keseluruhan (totalTiket + totalFnB)
     string tanggal;
     string jam;
-    int uangTunai;
-    int kembalian;
+    long long uangTunai;
+    long long kembalian;
 };
 
 vector<Transaksi> riwayatTransaksi = {
@@ -67,11 +67,11 @@ string buatIdTransaksi()
     return "T" + to_string(nomor);
 }
 
-Transaksi simpanTransaksi(Pesanan &pesanan, int uangTunai, string tanggal, string jam)
+Transaksi simpanTransaksi(Pesanan &pesanan, long long uangTunai, string tanggal, string jam)
 {
-    int totalTiket = hitungTotalTiket(pesanan);
-    int totalFnB = hitungTotalFnB(pesanan);
-    int totalBayar = totalTiket + totalFnB;
+    long long totalTiket = hitungTotalTiket(pesanan);
+    long long totalFnB = hitungTotalFnB(pesanan);
+    long long totalBayar = totalTiket + totalFnB;
 
     Transaksi baru;
     baru.idTransaksi = buatIdTransaksi();
@@ -79,7 +79,7 @@ Transaksi simpanTransaksi(Pesanan &pesanan, int uangTunai, string tanggal, strin
 
     if (!pesanan.idFilm.empty() && daftarFilm.find(pesanan.idFilm) != daftarFilm.end())
     {
-        baru.judulFilm = daftarFilm[pesanan.idFilm].judul;
+        baru.judulFilm = daftarFilm.at(pesanan.idFilm).judul;
         baru.studioFilm = getLabelStudioFilm(pesanan.idFilm);
     }
 

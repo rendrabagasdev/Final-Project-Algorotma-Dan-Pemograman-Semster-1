@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <cctype>
+#include <climits>
 
 using namespace std;
 
@@ -16,45 +17,106 @@ void clearScreen()
 #endif
 }
 
+string bacaTeks()
+{
+    string teks;
+    if (!getline(cin, teks))
+    {
+        // Input terminal ditutup (Ctrl+D / Ctrl+Z).
+        cout << "\n";
+        exit(0);
+    }
+    size_t awal = teks.find_first_not_of(" \t\r");
+    if (awal == string::npos)
+    {
+        return "";
+    }
+    return teks.substr(awal, teks.find_last_not_of(" \t\r") - awal + 1);
+}
+
 void jedaMenu(string pesan = "Tekan Enter untuk kembali...")
 {
-    cout << "\n"
-         << pesan;
-    cin.ignore(1000, '\n');
-    cin.get();
+    cout << "\n" << pesan;
+    bacaTeks();
 }
 
 string formatRupiah(long long angka)
 {
-    bool negatif = angka < 0;
-    long long nilaiAbsolut = negatif ? -angka : angka;
-    string s = to_string(nilaiAbsolut);
+    string s = to_string(angka);
+    int awal = angka < 0 ? 1 : 0;
     int pos = (int)s.length() - 3;
-    while (pos > 0)
+    while (pos > awal)
     {
         s.insert(pos, ".");
         pos -= 3;
     }
-    return negatif ? ("-" + s) : s;
+    return s;
 }
 
 string keHurufBesar(string teks)
 {
     for (int i = 0; i < (int)teks.length(); i++)
     {
-        teks[i] = toupper(teks[i]);
+        teks[i] = toupper((unsigned char)teks[i]);
     }
     return teks;
 }
 
-bool bacaAngka(int &hasil)
+bool konfirmasi(string pertanyaan)
 {
-    if (!(cin >> hasil))
+    while (true)
     {
-        cin.clear();
-        cin.ignore(1000, '\n');
+        cout << pertanyaan << " (y/n): ";
+        string jawaban = keHurufBesar(bacaTeks());
+        if (jawaban == "Y" || jawaban == "YA")
+        {
+            return true;
+        }
+        if (jawaban == "N" || jawaban == "TIDAK")
+        {
+            return false;
+        }
+        cout << "[!] Masukkan y atau n.\n";
+    }
+}
+
+// Periksa seluruh baris dan batas angka sebelum mengalikan dengan 10.
+bool bacaBilangan(long long &hasil, long long batas)
+{
+    string teks = bacaTeks();
+    bool negatif = !teks.empty() && teks[0] == '-';
+    size_t awal = negatif ? 1 : 0;
+    if (awal == teks.size())
+    {
         return false;
     }
+
+    long long nilai = 0;
+    for (size_t i = awal; i < teks.size(); i++)
+    {
+        if (teks[i] < '0' || teks[i] > '9')
+        {
+            return false;
+        }
+        int digit = teks[i] - '0';
+        if (nilai > (batas - digit) / 10)
+        {
+            return false;
+        }
+        nilai = nilai * 10 + digit;
+    }
+    hasil = negatif ? -nilai : nilai;
+    return true;
+}
+
+bool bacaAngka(int &hasil)
+{
+    long long nilai;
+    if (!bacaBilangan(nilai, INT_MAX))
+    {
+        return false;
+    }
+    hasil = (int)nilai;
     return true;
 }
 
